@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>LP-AC SLD Editor v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#f1f5f9;--white:#fff;--panel:#f8fafc;
+  --b1:#e2e8f0;--b2:#cbd5e1;--b3:#94a3b8;
+  --t1:#0f172a;--t2:#1e293b;--t3:#475569;--t4:#64748b;--t5:#94a3b8;
+  --phA:#dc2626;--phB:#92400e;--phC:#166534;--phN:#1d4ed8;--phG:#15803d;
+  --c3p:#c2410c;--c1p:#1d4ed8;--acc:#1d4ed8;
+  --ok:#166534;--warn:#92400e;--err:#dc2626;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Mono','IBM Plex Sans Thai',monospace;font-size:11px;background:var(--bg);color:var(--t2);padding:12px}
+h1{font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.04em;margin-bottom:12px}
+.card{background:var(--white);border:1px solid var(--b1);border-radius:8px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.sec{font-size:8px;font-weight:700;color:var(--t5);letter-spacing:.14em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sec::after{content:'';flex:1;height:1px;background:var(--b1)}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.g6{display:grid;grid-template-columns:repeat(5,1fr) 1.5fr;gap:8px}
+label{font-size:9px;color:var(--t5);display:block;margin-bottom:3px}
+input,select{padding:5px 8px;font-size:11px;border:1px solid var(--b1);border-radius:5px;background:var(--panel);color:var(--t2);font-family:'IBM Plex Mono',monospace;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--white)}
+.btn{padding:6px 12px;font-size:11px;border:1px solid var(--b1);border-radius:5px;background:var(--white);color:var(--t2);cursor:pointer;white-space:nowrap;font-family:'IBM Plex Mono',monospace}
+.btn:hover{background:var(--bg)}
+.badd{background:#eff6ff;color:var(--acc);border-color:#bfdbfe}
+.bjson{background:#f0fdf4;color:var(--ok);border-color:#bbf7d0}
+.bpng{background:var(--acc);color:#fff;border-color:#1e40af}
+.bdel{color:var(--err);border-color:#fecaca;padding:3px 7px}
+.rh{display:grid;grid-template-columns:68px 76px 52px 42px 64px 46px 40px 52px 106px 112px 116px 28px;gap:3px;padding:3px 0;border-bottom:2px solid var(--b2)}
+.rh>div{font-size:8.5px;color:var(--t5);font-weight:700;letter-spacing:.06em}
+.rd{display:grid;grid-template-columns:68px 76px 52px 42px 64px 46px 40px 52px 106px 112px 116px 28px;gap:3px;align-items:center;padding:4px 0 4px 6px;border-bottom:1px solid var(--b1)}
+/* -- separate odd (left) / even (right) circuit rows -- */
+.rd-odd{background:#eff6ff;box-shadow:inset 4px 0 0 #2563eb}
+.rd-even{background:#fff7ed;box-shadow:inset 4px 0 0 #ea580c}
+.rh{padding-left:6px}
+.kc{display:inline-block;font-size:8px;font-weight:700;border-radius:3px;padding:1px 4px;flex-shrink:0;line-height:1.3}
+.kc-odd{background:#dbeafe;color:#1e40af}
+.kc-even{background:#ffedd5;color:#9a3412}
+.kc-leg{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:var(--t4)}
+.kc-sw{width:18px;height:11px;border-radius:2px;display:inline-block}
+.badge{display:inline-block;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700;white-space:nowrap}
+.b3{background:#fef2f2;color:var(--c3p)}.b1{background:#eff6ff;color:var(--c1p)}.bs{background:var(--bg);color:var(--t5)}
+.man{border-color:var(--warn)!important;background:#fffbeb!important}
+.atag{font-size:8.5px;background:#fffbeb;color:var(--warn);border:none;border-radius:3px;padding:1px 4px;cursor:pointer;margin-left:2px;font-family:'IBM Plex Mono',monospace}
+#dw{overflow-x:auto;background:var(--white);border:1px solid var(--b1);border-radius:6px;padding:16px}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sc{border-radius:5px;padding:9px 11px;border:1px solid var(--b1)}
+.flx{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sb{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hint{font-size:9px;color:var(--t5);margin-top:3px}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:999;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.mbox{background:var(--white);border-radius:8px;padding:16px;width:92%;max-width:580px;max-height:85vh;display:flex;flex-direction:column;gap:10px}
+.mbox textarea{flex:1;min-height:200px;font-size:10px;font-family:'IBM Plex Mono',monospace;border:1px solid var(--b1);border-radius:5px;padding:8px;resize:vertical}
+.mbtns{display:flex;gap:8px;justify-content:flex-end}
+.tip{font-size:9px;background:#fffbeb;color:var(--warn);border-radius:4px;padding:4px 8px;margin-bottom:6px;border:1px solid #fde68a}
+.warn{font-size:10px;background:#fef2f2;color:var(--err);border-radius:5px;padding:8px 12px;font-weight:600;grid-column:1/-1;margin-top:4px}
+.info-note{font-size:9px;color:var(--t5);grid-column:1/-1;padding:4px 0}
+.ph-bar{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;align-items:center}
+.ph-chip{font-size:9px;border-radius:3px;padding:2px 8px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>⚡ LP-AC Single Line Diagram Editor
+  <span style="font-size:10px;font-weight:400;color:#aaa;margin-left:6px">
+    v4 — IEC 60038 / IEC 60364-5-52 / IEC 60364-5-54 / วสท. 2001-56
+  </span>
+</h1>
+
+<div class="card">
+  <div class="sec">PANEL INFO</div>
+  <!-- SUGGESTION 2 (v4): เพิ่ม Main IC field แบบ dynamic -->
+  <div class="g6">
+    <div>
+      <label>Panel name
+        <span id="pn-status" style="font-size:9px;margin-left:6px"></span>
+      </label>
+      <div style="position:relative">
+        <input type="text" id="pn" value="" oninput="onPnInput(this.value)" placeholder="พิมพ์ชื่อไทย หรือ EN" style="width:100%;padding-right:36px">
+        <button onclick="triggerPnAI()" title="แปล / เช็คสะกด"
+          style="position:absolute;right:4px;top:50%;transform:translateY(-50%);
+                 background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px"
+          id="pn-btn">✨</button>
+      </div>
+    </div>
+    <div><label>Voltage (IEC 60038)</label>
+      <select id="pv" onchange="draw()" style="width:100%">
+        <option value="">-- เลือก --</option>
+        <option value="3Ph 380/220V">3Ph 380/220V</option>
+        <option value="3Ph 400/230V">3Ph 400/230V</option>
+        <option value="1Ph 220V">1Ph 220V</option>
+        <option value="1Ph 230V">1Ph 230V</option>
+      </select>
+    </div>
+    <div><label>Main breaker</label>
+      <select id="pm" onchange="onPmChange()" style="width:100%">
+        <option value="">-- เลือก --</option>
+        <optgroup label="3 Phase">
+          <option>MCCB 3P 30AT/50AF</option>
+          <option>MCCB 3P 40AT/100AF</option>
+          <option>MCCB 3P 50AT/100AF</option>
+          <option>MCCB 3P 60AT/100AF</option>
+          <option>MCCB 3P 80AT/100AF</option>
+          <option>MCCB 3P 100AT/100AF</option>
+          <option>MCCB 3P 125AT/150AF</option>
+          <option>MCCB 3P 150AT/150AF</option>
+          <option>MCCB 3P 175AT/200AF</option>
+          <option>MCCB 3P 200AT/200AF</option>
+          <option>MCCB 3P 250AT/250AF</option>
+          <option>MCCB 3P 300AT/400AF</option>
+          <option>MCCB 3P 400AT/400AF</option>
+        </optgroup>
+        <optgroup label="1 Phase">
+          <option>MCCB 1P 30AT/50AF</option>
+          <option>MCCB 1P 50AT/50AF</option>
+          <option>MCCB 1P 60AT/100AF</option>
+          <option>MCCB 1P 100AT/100AF</option>
+        </optgroup>
+      </select>
+    </div>
+    <div><label>Main IC (kA)</label>
+      <select id="pic" onchange="draw()" style="width:100%">
+        <option value="">-- เลือก --</option>
+        <option value="6">6 kA</option>
+        <option value="10">10 kA</option>
+        <option value="15">15 kA</option>
+        <option value="18">18 kA</option>
+        <option value="25">25 kA</option>
+        <option value="36">36 kA</option>
+        <option value="50">50 kA</option>
+        <option value="65">65 kA</option>
+        <option value="85">85 kA</option>
+        <option value="100">100 kA</option>
+      </select>
+    </div>
+    <div><label>Feeder cable <button onclick="autoFill_pc()" style="font-size:9px;padding:1px 6px;margin-left:4px;cursor:pointer;border:1px solid #378ADD;color:#378ADD;background:none;border-radius:3px">AUTO</button></label>
+      <input type="text" id="pc" value="" oninput="draw()" placeholder="เลือก Main breaker แล้วกด AUTO">
+    </div>
+    <div>
+      <label>Column width &nbsp;<span id="cwDisp" style="color:#1a6fb5;font-weight:700">130</span>px
+        &nbsp;<span id="cwHint" style="font-size:10px;color:#aaa"></span></label>
+      <input type="range" id="cwSlider" min="70" max="160" step="5" value="130"
+        style="width:100%;accent-color:#378ADD;margin-top:5px" oninput="onCW(this.value)">
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#ccc;margin-top:2px">
+        <span>70 แคบ</span><span>115</span><span>130</span><span>145</span><span>160 กว้าง</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec" style="cursor:pointer" onclick="toggleDB()" title="คลิกเพื่อย่อ/ขยาย">
+    <span id="dbArrow" style="display:inline-block;width:10px">▸</span>
+    DESIGN BASIS / ASSUMPTIONS <span style="font-weight:400;font-size:9px;color:#aaa;margin-left:6px">— ระบุไว้เพื่อ traceability ของการคำนวณ ไม่ได้ใช้แก้สมการ Ib/breaker/cable อัตโนมัติ</span>
+  </div>
+  <div class="g6" id="dbBody" style="display:none">
+    <div><label>Earthing system</label>
+      <select id="dbEarth" onchange="autoSave()" style="width:100%">
+        <option value="">-- เลือก --</option>
+        <option>TN-S</option><option>TN-C-S</option><option>TN-C</option>
+        <option>TT</option><option>IT</option>
+      </select>
+    </div>
+    <div><label>Fault level ที่จุดติดตั้ง (kA)</label>
+      <input type="text" id="dbFault" value="" oninput="autoSave()" placeholder="เช่น 25 (จาก utility/transformer)">
+    </div>
+    <div><label>Installation method (IEC 60364-5-52)</label>
+      <input type="text" id="dbMethod" value="" oninput="autoSave()" placeholder="เช่น Method C — clipped direct">
+    </div>
+    <div><label>Ambient temp (°C)</label>
+      <input type="text" id="dbTemp" value="" oninput="autoSave()" placeholder="เช่น 40">
+    </div>
+    <div><label>Grouping factor</label>
+      <input type="text" id="dbGroup" value="" oninput="autoSave()" placeholder="เช่น 0.8 (จำนวนสายรวมในท่อ/ราง)">
+    </div>
+    <div><label>Demand factor (DF)</label>
+      <input type="text" id="dbDemand" value="" oninput="autoSave()" placeholder="เช่น 0.8 — ยังไม่ถูกคูณในผลคำนวณ Ib อัตโนมัติ">
+    </div>
+    <div><label>Max voltage drop ที่ยอมรับ (%)</label>
+      <input type="text" id="dbVdrop" value="" oninput="autoSave()" placeholder="เช่น 3% (feeder) / 5% (total)">
+    </div>
+    <div><label>Cable insulation</label>
+      <select id="dbInsul" onchange="autoSave()" style="width:100%">
+        <option value="">-- เลือก --</option>
+        <option>PVC (70°C)</option><option>XLPE (90°C)</option>
+      </select>
+    </div>
+    <div><label>Loaded conductors</label>
+      <select id="dbCond" onchange="autoSave()" style="width:100%">
+        <option value="">-- เลือก --</option>
+        <option>2 (1P+N)</option><option>3 (3P)</option><option>4 (3P+N)</option>
+      </select>
+    </div>
+    <div><label>Spare / future load (%)</label>
+      <input type="text" id="dbSpare" value="" oninput="autoSave()" placeholder="เช่น 20% เผื่อขยายระบบ">
+    </div>
+    <div><label>Motor/HVAC starting current</label>
+      <input type="text" id="dbStart" value="" oninput="autoSave()" placeholder="เช่น DOL 6×In, VFD soft-start">
+    </div>
+    <div><label style="visibility:hidden">.</label>
+      <div class="info-note" style="margin-top:0">⚠️ ช่องนี้เป็นหมายเหตุประกอบแบบ (documentation only) — วิศวกรผู้ออกแบบต้องตรวจสอบและรับผิดชอบค่าจริงตามสภาพหน้างาน</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sb" style="margin-bottom:6px">
+    <div>
+      <div class="sec" style="margin:0 0 2px">CIRCUIT SCHEDULE</div>
+      <div class="hint">ใส่ kW + PF → Ib AUTO → Breaker &amp; Cable AUTO | 400/230V IEC 60038 | G ตาม IEC 60364-5-54 | Phase balance A/B/C</div>
+    </div>
+    <div class="flx">
+      <span id="save-status" style="font-size:10px;color:#aaa;margin-right:4px"></span>
+      <button class="btn" onclick="importJSON()">Import</button>
+      <button class="btn bjson" onclick="exportJSON()">Export JSON…</button>
+      <button class="btn bjson" id="btnQuickExport" onclick="exportJSONQuick()" style="display:none" title="บันทึกที่ folder เดิมทันที">💾 Quick Export</button>
+      <button class="btn" onclick="newBlank()" style="color:#7c3aed;border-color:#ddd6fe" title="ล้างทุกอย่างเป็นหน้าเปล่า ไม่ว่าตอนนี้จะมีข้อมูลอะไรอยู่ก็ตาม">📄 Blank</button>
+      <button class="btn" onclick="clearStorage()" style="color:#c00;border-color:#fcc">Reset</button>
+      <select id="pngScale" style="width:70px">
+        <option value="2">PNG 2×</option>
+        <option value="4" selected>PNG 4×</option>
+        <option value="8">PNG 8×</option>
+      </select>
+      <button class="btn bpng" onclick="exportPNG()">Export PNG</button>
+      <input type="text" id="dxfFont" value="Tahoma.ttf" title="ฟอนต์ที่ฝังใน DXF" style="width:96px">
+      <button class="btn" style="background:#9C5A00;color:#fff;border-color:#7d4800" onclick="exportDXF()" title="Export DXF (รวมตารางสรุป) — เปิดใน AutoCAD แล้ว Save As .dwg ได้">Export DWG/DXF</button>
+      <button class="btn badd" onclick="addRow()">+ เพิ่ม circuit</button>
+    </div>
+  </div>
+  <div class="tip">
+    💡 <strong>3P:</strong> Ib = kW×1000÷(√3×400×PF) &nbsp;|&nbsp;
+    <strong>1P:</strong> Ib = kW×1000÷(230×PF) &nbsp;|&nbsp;
+    AT ≥ Ib×1.25 &nbsp;|&nbsp; Cable จาก Iz จริง (IEC 60364-5-52) &nbsp;|&nbsp;
+    G ตาม IEC 60364-5-54 Table 54.2
+  </div>
+  <div style="display:flex;gap:14px;align-items:center;margin:2px 0 6px;flex-wrap:wrap">
+    <span class="kc-leg"><span class="kc-sw" style="background:#eff6ff;box-shadow:inset 4px 0 0 #2563eb"></span><span class="kc kc-odd">คี่</span> ช่องเลขคี่ — ฝั่งซ้าย (F1, F3, F5…)</span>
+    <span class="kc-leg"><span class="kc-sw" style="background:#fff7ed;box-shadow:inset 4px 0 0 #ea580c"></span><span class="kc kc-even">คู่</span> ช่องเลขคู่ — ฝั่งขวา (F2, F4, F6…)</span>
+  </div>
+  <div style="overflow-x:auto">
+    <div class="rh">
+      <div>Slot(s)</div><div>ชื่อ</div><div>kW</div><div>PF</div>
+      <div>โหลด (A)</div><div>เฟส</div><div>Ph</div><div>ฝั่ง</div>
+      <div>Breaker AUTO</div><div>Cable AUTO</div><div>Raceway</div><div></div>
+    </div>
+    <div id="tbody"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sb" style="margin-bottom:10px">
+    <div class="sec" style="margin:0">SINGLE LINE DIAGRAM — IEC 60617</div>
+    <div class="flx">
+      <button class="btn" onclick="draw()">↺ อัปเดต</button>
+    </div>
+  </div>
+  <div id="dw"></div>
+</div>
+
+
+<div class="card">
+  <div class="sb" style="margin-bottom:10px">
+    <div class="sec" style="margin:0">WIRING DIAGRAM — PANEL INTERIOR (Vertical Busbar) — เชื่อมข้อมูลกับตารางด้านบน</div>
+    <div class="flx">
+      <button class="btn bpng" onclick="exportWiringPNG()">Export PNG</button>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:-6px;margin-bottom:8px">อัปเดตอัตโนมัติทุกครั้งที่แก้ไข Circuit Schedule — Slot, kW, Breaker, Cable, Phase</div>
+  <div style="display:flex;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
+    <div id="vwScroll" style="background:#fff;max-height:720px;overflow-y:auto;overflow-x:auto;flex:1;padding:10px">
+      <div id="vw"></div>
+    </div>
+  </div>
+  <!-- Legend -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;padding:8px 4px 0;font-size:9px;color:#475569">
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#dc2626;flex-shrink:0;display:inline-block"></span>L1/Ph A</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#92400e;flex-shrink:0;display:inline-block"></span>L2/Ph B</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#166534;flex-shrink:0;display:inline-block"></span>L3/Ph C</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#1d4ed8;flex-shrink:0;display:inline-block"></span>N</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#15803d;flex-shrink:0;display:inline-block"></span>G</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="border-top:1.5px dashed #94a3b8;width:16px;display:inline-block"></span>SPACE/Empty</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:3px;border:1.5px solid #c2410c;background:#fff7ed;flex-shrink:0;display:inline-block"></span>3P</span>
+    <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:3px;border:1.5px solid #1d4ed8;background:#eff6ff;flex-shrink:0;display:inline-block"></span>1P</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sec">สรุปโหลด</div>
+  <div class="sg" id="sb"></div>
+</div>
+
+<div class="modal" id="jmod">
+  <div class="mbox">
+    <div style="font-weight:700">JSON — คัดลอกบันทึกเป็น .json</div>
+    <textarea id="jtxt" readonly></textarea>
+    <div class="mbtns">
+      <button class="btn bjson" onclick="copyJSON()">📋 Copy ทั้งหมด</button>
+      <button class="btn" onclick="document.getElementById('jmod').classList.remove('show')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var RW=['IEC01 ½" EMT','IEC01 ¾" EMT','IEC01 1" EMT','IEC01 1¼" EMT','IEC01 1½" EMT','IEC01 2" EMT',
+        'IEC04 ½" EMT','IEC03 ½" EMT','IEC03 ¾" EMT','WW ½"','WW ¾"','WW 1"','IMC 1"','IMC 1¼"'];
+
+var SQRT3=Math.sqrt(3);
+
+/* ── Helpers ───────────────────────────────────────────── */
+/* อ่านแรงดันจริงจาก dropdown #pv เช่น "3Ph 400/230V" -> {vll:400, vln:230}
+   ถ้า parse ไม่ได้ (ยังไม่เลือก) fallback เป็น 400/230 ซึ่งเป็นค่ามาตรฐานที่พบบ่อยสุด */
+function getSysVoltage(){
+  var pvEl=document.getElementById('pv');
+  var raw=pvEl?pvEl.value:'';
+  var m=raw.match(/(\d+)\s*\/\s*(\d+)/);
+  if(m) return {vll:parseFloat(m[1]), vln:parseFloat(m[2])};
+  return {vll:400, vln:230};
+}
+
+function isSp(c){ return !c.n || c.n==='SPACE' || c.n===''; }
+
+/* BUG 1 FIX (v4): null-safe */
+function isCDU(c){ return (c.n||'').toLowerCase().indexOf('cdu')===0; }
+
+function calcIb(kw,ph,pf){
+  if(!kw||ph==='—'||!pf) return 0;
+  var v=getSysVoltage();
+  return ph==='3P' ? (kw*1000)/(SQRT3*v.vll*pf) : (kw*1000)/(v.vln*pf);
+}
+
+/* Iz table — IEC 01 in air, วสท. 2001-56 Table 4-7 */
+var IZ_TBL=[
+  [1.5,17.5],[2.5,24],[4,32],[6,41],[10,57],[16,76],[25,101],
+  [35,125],[50,151],[70,192],[95,232],[120,269],[150,300],
+  [185,341],[240,400],[300,458],[400,546]
+];
+
+/* Feeder cable lookup: AT → cable size per IEC 60364 / วสท. 2001-56 */
+var FEEDER_TBL = [
+  {at:30,  ph:4,   g:4,   cs:'½"',   ct:'EMT'},
+  {at:40,  ph:6,   g:6,   cs:'¾"',   ct:'EMT'},
+  {at:50,  ph:10,  g:10,  cs:'¾"',   ct:'EMT'},
+  {at:60,  ph:10,  g:10,  cs:'¾"',   ct:'EMT'},
+  {at:80,  ph:16,  g:16,  cs:'1"',   ct:'EMT'},
+  {at:100, ph:25,  g:16,  cs:'1¼"',  ct:'EMT'},
+  {at:125, ph:35,  g:16,  cs:'1½"',  ct:'EMT'},
+  {at:150, ph:50,  g:25,  cs:'2"',   ct:'EMT'},
+  {at:175, ph:70,  g:35,  cs:'2½"',  ct:'EMT'},
+  {at:200, ph:70,  g:35,  cs:'2½"',  ct:'EMT'},
+  {at:250, ph:95,  g:50,  cs:'3"',   ct:'EMT'},
+  {at:300, ph:120, g:70,  cs:'3½"',  ct:'IMC/WW'},
+  {at:400, ph:185, g:95,  cs:'4"',   ct:'IMC/WW'},
+];
+function autoFeeder(pmVal){
+  var m = pmVal.match(/(\d+)\s*AT/i);
+  if(!m) return '';
+  var at = parseInt(m[1]);
+  var ph = pmVal.match(/3P/i) ? '4' : '2';
+  for(var i=0;i<FEEDER_TBL.length;i++){
+    if(FEEDER_TBL[i].at >= at){
+      var t = FEEDER_TBL[i];
+      return ph+'-'+t.ph+' / G-'+t.g+' mm² IEC01 '+t.cs+' '+t.ct;
+    }
+  }
+  return '';
+}
+
+var BK_SIZES=[16,20,25,32,35,40,50,63,80,100,125,160,200,250,320,400];
+var STD_SIZES=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400];
+
+function calcPE(ph_mm){
+  var s=parseFloat(ph_mm),pe;
+  if(s<=16) pe=s; else if(s<=35) pe=16; else pe=s/2;
+  for(var i=0;i<STD_SIZES.length;i++) if(STD_SIZES[i]>=pe) return String(STD_SIZES[i]);
+  return String(STD_SIZES[STD_SIZES.length-1]);
+}
+function nextBK(a){
+  for(var i=0;i<BK_SIZES.length;i++) if(BK_SIZES[i]>=a) return BK_SIZES[i];
+  return BK_SIZES[BK_SIZES.length-1];
+}
+function calcAuto(kw,ph,pf){
+  var ib=calcIb(kw,ph,pf);
+  if(!ib) return{bk:'—',cd:'—',ib:0,oor:false};
+  var BK_MAX=BK_SIZES[BK_SIZES.length-1];
+  var IZ_MAX=IZ_TBL[IZ_TBL.length-1][1];
+  var oorBk = (ib*1.25) > BK_MAX;   /* โหลดเกินขนาด breaker สูงสุดในตาราง (400AT) */
+  var at=nextBK(ib*1.25);
+  /* FIX (protection coordination): เลือกสายตาม In (ขนาด breaker ที่เลือกแล้ว) ไม่ใช่ Ib ตรงๆ
+     ต้องคง Ib ≤ In ≤ Iz เสมอ ตาม IEC 60364-4-43 — ถ้าเลือกจาก Ib อย่างเดียว
+     อาจได้ breaker ใหญ่กว่าสาย (เช่น 10kW 3P: Ib≈17A→25AT แต่ Iz ของสาย 1.5mm²=17.5A<25A อันตราย) */
+  var oorCd = at > IZ_MAX;          /* breaker ที่เลือกเกิน Iz สูงสุดในตาราง (546A @ 400mm²) */
+  var ph_mm=String(IZ_TBL[IZ_TBL.length-1][0]);
+  for(var j=0;j<IZ_TBL.length;j++){
+    if(IZ_TBL[j][1]>=at){ph_mm=String(IZ_TBL[j][0]);break;}
+  }
+  var pe_mm=calcPE(ph_mm);
+  var cd=ph==='3P'?'4-'+ph_mm+' / G-'+pe_mm+' mm²':'2-'+ph_mm+' / G-'+pe_mm+' mm²';
+  /* IC ของ breaker ย่อย: ใช้ Main IC เป็นค่าตั้งต้น (conservative — ไม่ลด IC ลงเองโดยไม่มีข้อมูล fault level จริง)
+     ถ้าต้องการลดขนาดตาม cascading/back-up protection ต้องตรวจสอบกับผู้ผลิต breaker ตาม IEC 60947-2 */
+  var mainIC=parseFloat(document.getElementById('pic') ? document.getElementById('pic').value : '')||25;
+  var oor = oorBk || oorCd;
+  var bkStr = ph+' '+at+'AT '+mainIC+'kA' + (oorBk?' ⚠EXCEED':'');
+  var cdStr = cd + (oorCd?' ⚠EXCEED':'');
+  return{bk:bkStr,cd:cdStr,ib:Math.round(ib*10)/10,oor:oor};
+}
+
+/* Safety switch (disconnect) standard frames + recommended size for a circuit */
+var SW_SIZES=[30,60,100,200,400,600];
+function nextSW(a){for(var i=0;i<SW_SIZES.length;i++)if(SW_SIZES[i]>=a)return SW_SIZES[i];return SW_SIZES[SW_SIZES.length-1];}
+function swAmpFor(c){
+  var pf=c.pf!=null?c.pf:0.85;
+  var bV=c.mb?c.bk:calcAuto(c.kw,c.ph,pf).bk;
+  var m=(bV||'').match(/(\d+)\s*AT/i);
+  return m?nextSW(parseInt(m[1])):0;
+}
+
+/* ── Data & slot labelling ─────────────────────────────── */
+var CC=[];
+
+function mkInfo(){
+  /* v4+: ถ้า c.slot มีค่า (manual override) ใช้ค่านั้น
+     ถ้าไม่มี auto-generate ตาม L/R pattern เดิม */
+  var oddSlot=1, evenSlot=2;  /* slot counter */
+  return CC.map(function(c){
+    var is3=c.ph==='3P', sp=is3?3:1, lbl;
+    if(c.slot){
+      /* manual override — ใช้ค่าที่ user พิมพ์ */
+      lbl = c.slot;
+      /* ยังคง advance counter เพื่อไม่ให้วงจรถัดไปชน */
+      if(c.sd==='L') oddSlot+=sp*2; else evenSlot+=sp*2;
+    } else if(c.sd==='L'){
+      lbl=is3?'F'+oddSlot+',F'+(oddSlot+2)+',F'+(oddSlot+4):'F'+oddSlot;
+      oddSlot+=sp*2;
+    } else {
+      lbl=is3?'F'+evenSlot+',F'+(evenSlot+2)+',F'+(evenSlot+4):'F'+evenSlot;
+      evenSlot+=sp*2;
+    }
+    return{c:c,lbl:lbl};
+  });
+}
+
+function rwOpts(sel){
+  return RW.map(function(r){return'<option'+(r===sel?' selected':'')+'>'+r+'</option>';}).join('');
+}
+function phOpts(cur){
+  return['—','1P','3P'].map(function(v){
+    return'<option'+(v===cur?' selected':'')+'>'+v+'</option>';
+  }).join('');
+}
+function phaseSelect(idx,cur,ph){
+  if(ph!=='1P') return'<input type="text" value="—" readonly style="background:#f5f5f5;color:#ccc;font-size:11px">';
+  /* BUG 1 FIX (v4): ถ้า cur ไม่ใช่ A/B/C ให้ default A */
+  var safe=['A','B','C'].indexOf(cur)>=0?cur:'A';
+  var opts=['A','B','C'].map(function(v){
+    return'<option value="'+v+'"'+(v===safe?' selected':'')+'>'+v+'</option>';
+  }).join('');
+  return'<select onchange="upPhase('+idx+',this.value)">'+opts+'</select>';
+}
+
+function renderTable(){
+  var info=mkInfo(),h='';
+  CC.forEach(function(c,i){
+    var pf=c.pf!=null?c.pf:0.85;
+    var ib=calcIb(c.kw,c.ph,pf);
+    var a=calcAuto(c.kw,c.ph,pf);
+    var bV=c.mb?c.bk:a.bk, cV=c.mc?c.cd:a.cd;
+    var bc=c.ph==='3P'?'b3':c.ph==='1P'?'b1':'bs';
+    var ibDisp=ib>0?Math.round(ib*10)/10+' A':'—';
+    var _fn=(info[i].lbl.match(/\d+/)||[])[0];
+    var _odd=_fn?(parseInt(_fn)%2===1):(c.sd!=='R');
+    var _kc=_odd?'<span class="kc kc-odd">คี่</span>':'<span class="kc kc-even">คู่</span>';
+    h+='<div class="rd '+(_odd?'rd-odd':'rd-even')+'">';
+    h+='<div style="display:flex;align-items:center;gap:2px">'
+      +_kc
+      +'<input type="text" value="'+ex(info[i].lbl)+'" '
+      +'onchange="upSlot('+i+',this.value)" '
+      +'title="แก้ Slot ได้ — ล้างเพื่อ Auto" '
+      +'style="font-size:10px;font-weight:700;padding:3px 5px;'
+      +(c.slot?'border-color:#EF9F27;background:#FFFBF0;':'')
+      +'color:'+(c.ph==='3P'?'#A32D2D':c.ph==='1P'?'#085041':'#bbb')+';">'
+      +(c.slot?'<button class="atag" onclick="rSlot('+i+')" title="คืนค่า Auto">↺</button>':'')
+      +'</div>';
+    h+='<div><input type="text" value="'+ex(c.n)+'" onchange="upN('+i+',this.value)"></div>';
+    h+='<div><input type="number" value="'+c.kw+'" min="0" step="0.001" onchange="upKW('+i+',this.value)"></div>';
+    h+='<div><input type="number" value="'+pf+'" min="0.5" max="1" step="0.01" onchange="upPF('+i+',this.value)" title="PF 0.50–1.00"></div>';
+    h+='<div><input type="text" value="'+ibDisp+'" readonly style="background:#f0f0f0;color:#888;font-size:11px"></div>';
+    h+='<div><select onchange="upPh('+i+',this.value)">'+phOpts(c.ph)+'</select></div>';
+    h+='<div>'+phaseSelect(i,c.phase,c.ph)+'</div>';
+    h+='<div><select onchange="upSd('+i+',this.value)"><option value="L"'+(c.sd==='L'?' selected':'')+'>ซ้าย</option><option value="R"'+(c.sd==='R'?' selected':'')+'>ขวา</option></select></div>';
+    h+='<div><input type="text" value="'+ex(bV)+'" onchange="upBk('+i+',this.value)"'+(c.mb?' class="man"':'')+'>'+( c.mb?'<button class="atag" onclick="rBk('+i+')">↺</button>':'')+'</div>';
+    h+='<div><input type="text" value="'+ex(cV)+'" onchange="upCd('+i+',this.value)"'+(c.mc?' class="man"':'')+'>'+( c.mc?'<button class="atag" onclick="rCd('+i+')">↺</button>':'')+'</div>';
+    h+='<div><select onchange="upRw('+i+',this.value)">'+rwOpts(c.rw)+'</select></div>';
+    h+='<div><button class="btn bdel" onclick="delRow('+i+')">✕</button></div>';
+    h+='</div>';
+  });
+  document.getElementById('tbody').innerHTML=h;
+  doSum(); draw();
+}
+
+/* ── Event handlers ────────────────────────────────────── */
+function upN(i,v){CC[i].n=v;renderTable();}
+function upSlot(i,v){
+  var trimmed=v.trim();
+  CC[i].slot = trimmed||null;  /* ล้างค่า → กลับ Auto */
+  renderTable();
+}
+function rSlot(i){CC[i].slot=null;renderTable();}  /* คืนค่า Auto */
+function upKW(i,v){
+  CC[i].kw=+v;
+  var pf=CC[i].pf!=null?CC[i].pf:0.85;
+  var a=calcAuto(+v,CC[i].ph,pf);
+  if(!CC[i].mb)CC[i].bk=a.bk;
+  if(!CC[i].mc)CC[i].cd=a.cd;
+  renderTable();
+}
+function upPF(i,v){
+  CC[i].pf=Math.min(1,Math.max(0.5,parseFloat(v)||0.85));
+  var a=calcAuto(CC[i].kw,CC[i].ph,CC[i].pf);
+  if(!CC[i].mb)CC[i].bk=a.bk;
+  if(!CC[i].mc)CC[i].cd=a.cd;
+  renderTable();
+}
+function upPh(i,v){
+  CC[i].ph=v;
+  /* reset phase: ถ้าไม่ใช่ 1P ให้เป็น '—', ถ้าเป็น 1P และยังไม่มีค่า A/B/C ให้ default 'A' */
+  if(v!=='1P') CC[i].phase='—';
+  else if(['A','B','C'].indexOf(CC[i].phase)<0) CC[i].phase='A';
+  var pf=CC[i].pf!=null?CC[i].pf:0.85;
+  var a=calcAuto(CC[i].kw,v,pf);
+  if(!CC[i].mb)CC[i].bk=a.bk;
+  if(!CC[i].mc)CC[i].cd=a.cd;
+  renderTable();
+}
+/* BUG 2 FIX (v4): เพิ่ม draw() */
+function upPhase(i,v){CC[i].phase=v;doSum();draw();}
+function upSd(i,v){CC[i].sd=v;renderTable();}
+function upBk(i,v){CC[i].bk=v;CC[i].mb=1;renderTable();}
+function upCd(i,v){CC[i].cd=v;CC[i].mc=1;renderTable();}
+function upRw(i,v){CC[i].rw=v;renderTable();}
+function rBk(i){CC[i].mb=0;var pf=CC[i].pf!=null?CC[i].pf:0.85;CC[i].bk=calcAuto(CC[i].kw,CC[i].ph,pf).bk;renderTable();}
+function rCd(i){CC[i].mc=0;var pf=CC[i].pf!=null?CC[i].pf:0.85;CC[i].cd=calcAuto(CC[i].kw,CC[i].ph,pf).cd;renderTable();}
+function delRow(i){CC.splice(i,1);renderTable();}
+function addRow(){
+  CC.push({n:'SPACE',kw:0,ph:'—',pf:0.85,phase:'—',sd:'L',bk:'—',cd:'—',rw:'IEC01 ½" EMT',mb:0,mc:0});
+  renderTable();
+}
+
+/* ── Phase balance & summary ───────────────────────────── */
+function doSum(){
+  var totKW=0;
+  var phIb={A:0,B:0,C:0};
+
+  CC.forEach(function(c){
+    if(isSp(c)) return;
+    totKW+=c.kw||0;
+    var pf=c.pf!=null?c.pf:0.85;
+    var ib=calcIb(c.kw,c.ph,pf);
+    if(!ib) return;
+    if(c.ph==='3P'){
+      phIb.A+=ib; phIb.B+=ib; phIb.C+=ib;
+    } else if(c.ph==='1P'){
+      /* BUG 1 FIX (v4): guard — สะสมเฉพาะ A/B/C เท่านั้น */
+      var ph=c.phase;
+      if(ph==='A'||ph==='B'||ph==='C') phIb[ph]+=ib;
+    }
+  });
+
+  var act=CC.filter(function(c){return !isSp(c)&&c.kw>0;}).length;
+  var spc=CC.filter(isSp).length;
+  var maxIb=Math.max(phIb.A,phIb.B,phIb.C);
+  var maxIbR=Math.round(maxIb*10)/10;
+  var imbalance=Math.max(phIb.A,phIb.B,phIb.C)-Math.min(phIb.A,phIb.B,phIb.C);
+  var recAT=maxIb>0?nextBK(maxIb*1.25):0;
+
+  var pmVal=document.getElementById('pm').value;
+  var atMatch=pmVal.match(/(\d+)\s*AT/i);
+  var mainAT=atMatch?parseInt(atMatch[1]):0;
+
+  var warnHtml='';
+  if(mainAT>0&&recAT>mainAT){
+    warnHtml='<div class="warn">⚠️ Main Breaker น้อยเกินไป: Ib_max×1.25 = '+Math.round(maxIb*1.25)+'A → Recommended <strong>'+recAT+'AT</strong> (ปัจจุบัน '+mainAT+'AT)<br>'
+      +'<span style="font-weight:400;font-size:10px">คำนวณจาก Phase หนักสุด — ยังไม่คูณ Demand Factor (IEC 60364-5-52)</span></div>';
+  } else if(maxIb>0){
+    warnHtml='<div class="info-note">ℹ️ Recommended Main AT = <strong>'+recAT+'AT</strong> (Ib_max='+maxIbR+'A × 1.25, phase หนักสุด) — ยังไม่คูณ Demand Factor (IEC 60364-5-52)</div>';
+  }
+
+  var balHtml='';
+  if(act>0){
+    var imb=Math.round(imbalance*10)/10;
+    function phChip(p){
+      var v=Math.round(phIb[p]*10)/10;
+      var bg=p==='A'?'#FFF3CD':p==='B'?'#E8F4FD':'#F0FFF4';
+      var co=p==='A'?'#7D4E00':p==='B'?'#0C447C':'#085041';
+      return'<span class="ph-chip" style="background:'+bg+';color:'+co+'">'+p+': '+v+'A</span>';
+    }
+    balHtml='<div style="grid-column:1/-1;margin-top:2px">'
+      +'<span style="font-size:10px;color:#aaa;margin-right:6px">Phase balance:</span>'
+      +'<span class="ph-bar">'+phChip('A')+phChip('B')+phChip('C')
+      +'<span style="font-size:10px;color:'+(imb>10?'#c00':'#999')+'"> Δ='+imb+'A'+(imb>10?' ⚠️ Unbalanced':' ✓')+'</span>'
+      +'</span></div>';
+  }
+
+  function sc(l,v,bg,co){
+    return'<div class="sc" style="background:'+bg+'">'
+      +'<div style="font-size:10px;color:'+co+';margin-bottom:3px">'+l+'</div>'
+      +'<div style="font-size:16px;font-weight:700;color:'+co+'">'+v+'</div></div>';
+  }
+  /* ── Breaker schedule (BOM) + recommended Safety Switch summary ── */
+  var bkTally={},bkOrder=[],swTally={},swOrder=[];
+  function atOf(k){var m=k.match(/(\d+)\s*A/);return m?parseInt(m[1]):0;}
+  CC.forEach(function(c){
+    if(isSp(c)||!(c.kw>0)) return;
+    var pf=c.pf!=null?c.pf:0.85;
+    var bV=c.mb?c.bk:calcAuto(c.kw,c.ph,pf).bk;
+    var mAT=(bV||'').match(/(\d+)\s*AT/i); if(!mAT) return;
+    var pm2=(bV||'').match(/(\d)P/i), pole=pm2?pm2[1]+'P':(c.ph||'');
+    var key=pole+' '+mAT[1]+'AT';
+    if(!(key in bkTally)){bkTally[key]=0;bkOrder.push(key);}
+    bkTally[key]++;
+    if(isCDU(c)){
+      var sw=nextSW(parseInt(mAT[1])), sk=pole+' '+sw+'A';
+      if(!(sk in swTally)){swTally[sk]=0;swOrder.push(sk);}
+      swTally[sk]++;
+    }
+  });
+  bkOrder.sort(function(a,b){return atOf(a)-atOf(b);});
+  swOrder.sort(function(a,b){return atOf(a)-atOf(b);});
+  var totBk=bkOrder.reduce(function(s,k){return s+bkTally[k];},0);
+  var pmStr=document.getElementById('pm').value;
+  var mainICStr=document.getElementById('pic').value||'25';
+  var tl='style="text-align:left;padding:3px 10px;border:1px solid #eee"';
+  var tn='style="text-align:center;padding:3px 10px;border:1px solid #eee;font-weight:700"';
+  var bkRows='';
+  if(pmStr) bkRows+='<tr style="background:#FBFCFE"><td '+tl+'>Main — '+ex(pmStr)+'</td><td '+tn+'>1</td></tr>';
+  bkRows+=bkOrder.map(function(k){return '<tr><td '+tl+'>CB '+k+' '+mainICStr+'kA</td><td '+tn+'>'+bkTally[k]+'</td></tr>';}).join('');
+  var bkHtml='<div style="grid-column:1/-1;margin-top:8px">'
+    +'<div style="font-size:11px;font-weight:700;color:#185FA5;margin-bottom:4px">สรุปเบรกเกอร์ที่ใช้ (Breaker schedule) — รวม '+(totBk+(pmStr?1:0))+' ตัว</div>'
+    +'<table style="border-collapse:collapse;font-size:11px">'
+    +'<tr style="background:#E6F1FB;color:#185FA5"><th style="text-align:left;padding:3px 10px;border:1px solid #cfe0f2">ขนาดเบรกเกอร์</th>'
+    +'<th style="text-align:center;padding:3px 10px;border:1px solid #cfe0f2">จำนวน (ตัว)</th></tr>'+bkRows+'</table></div>';
+  var swHtml='';
+  if(swOrder.length){
+    var totSw=swOrder.reduce(function(s,k){return s+swTally[k];},0);
+    var swRows=swOrder.map(function(k){return '<tr><td '+tl+'>Safety Switch '+k+'</td><td '+tn+'>'+swTally[k]+'</td></tr>';}).join('');
+    swHtml='<div style="grid-column:1/-1;margin-top:8px">'
+      +'<div style="font-size:11px;font-weight:700;color:#7D4E00;margin-bottom:4px">สรุป Safety Switch ที่แนะนำ (สำหรับ CDU) — รวม '+totSw+' ตัว</div>'
+      +'<table style="border-collapse:collapse;font-size:11px">'
+      +'<tr style="background:#FFF3CD;color:#7D4E00"><th style="text-align:left;padding:3px 10px;border:1px solid #f0e3b8">ขนาด Safety Switch</th>'
+      +'<th style="text-align:center;padding:3px 10px;border:1px solid #f0e3b8">จำนวน (ตัว)</th></tr>'+swRows+'</table>'
+      +'<div style="font-size:10px;color:#999;margin-top:3px">* พิกัดแนะนำ ≥ AT ของเบรกเกอร์ เลือกจากเฟรมมาตรฐาน 30/60/100/200/400/600A</div></div>';
+  }
+  /* ── Panel size recommendation: จำนวนช่อง (poles) → ตู้มาตรฐาน 12/18/24/30/36/42 ── */
+  var STD_PANEL=[12,18,24,30,36,42];
+  /* นับ poles ที่ใช้จริงต่อฝั่ง: 3P=3 ช่อง, 1P=1 ช่อง, SPACE=1 ช่อง
+     ตู้แบ่งซ้าย(คี่)/ขวา(คู่) → ความจุที่ต้องการ = max(ฝั่งซ้าย,ฝั่งขวา) × 2 */
+  function polesOf(c){ return c.ph==='3P'?3:1; }
+  var poleL=0, poleR=0;
+  CC.forEach(function(c){
+    var p=polesOf(c);
+    if(c.sd==='R') poleR+=p; else poleL+=p;
+  });
+  var needBySide=Math.max(poleL,poleR)*2;   /* ตู้ต้องมีช่องต่อฝั่ง ≥ max → ×2 คอลัมน์ */
+  var needTotal=poleL+poleR;
+  var need=Math.max(needBySide,needTotal);
+  var recPanel=null;
+  for(var pi=0;pi<STD_PANEL.length;pi++){ if(STD_PANEL[pi]>=need){ recPanel=STD_PANEL[pi]; break; } }
+  var panelHtml='';
+  if(need>0){
+    var util = recPanel ? Math.round(need/recPanel*100) : 100;
+    var headroom = recPanel ? recPanel-need : 0;
+    var utilCol = util>=90?'#c00':util>=75?'#7D4E00':'#085041';
+    if(recPanel){
+      /* ── ช่องว่างแยกฝั่ง (เติมข้ามฝั่งไม่ได้) ── */
+      var col=recPanel/2;                    /* ช่องต่อคอลัมน์ */
+      var freeL=Math.max(0,col-poleL), freeR=Math.max(0,col-poleR);
+      /* เบรกเกอร์ที่เติมได้สูงสุดต่อฝั่ง: 3P ต้องการ 3 ช่องติดกัน */
+      function fillTxt(free){
+        if(free<=0) return 'เต็ม';
+        var n3=Math.floor(free/3), rem=free-n3*3;
+        var parts=[];
+        if(n3>0) parts.push('3P×'+n3);
+        if(rem>0) parts.push('1P×'+rem);
+        return (free)+' ช่อง → '+parts.join(' + ')+'  (หรือ 1P×'+free+')';
+      }
+      /* ── เฮดรูมแอมป์ต่อเฟส ก่อนชน Main (Ib_max×1.25 ≤ Main AT) ── */
+      var mainCap = mainAT>0 ? mainAT/1.25 : 0;   /* In_main ÷1.25 = Ib_max ที่ยอมรับได้ */
+      var ampHead = mainAT>0 ? Math.max(0,Math.round((mainCap-maxIb)*10)/10) : null;
+      var ampPct  = mainAT>0 && mainCap>0 ? Math.round(maxIb/mainCap*100) : 0;
+      var ampCol  = ampPct>=90?'#c00':ampPct>=75?'#7D4E00':'#085041';
+      var nextMain = mainAT>0 ? (BK_SIZES.filter(function(x){return x>mainAT;})[0]||null) : null;
+
+      panelHtml='<div style="grid-column:1/-1;margin-top:8px">'
+        +'<div style="font-size:11px;font-weight:700;color:#185FA5;margin-bottom:4px">แนะนำขนาดตู้ (Panel slots)</div>'
+        +'<table style="border-collapse:collapse;font-size:11px">'
+        +'<tr style="background:#E6F1FB;color:#185FA5">'
+        +'<th style="text-align:left;padding:3px 10px;border:1px solid #cfe0f2">รายการ</th>'
+        +'<th style="text-align:center;padding:3px 10px;border:1px solid #cfe0f2">ค่า</th></tr>'
+        +'<tr><td '+tl+'>ช่องที่ใช้ (poles: 3P=3, 1P/SPACE=1)</td><td '+tn+'>'+need+' ช่อง</td></tr>'
+        +'<tr><td '+tl+'>ฝั่งซ้าย(คี่) / ฝั่งขวา(คู่)</td><td '+tn+'>'+poleL+' / '+poleR+'</td></tr>'
+        +'<tr style="background:#E1F5EE"><td '+tl+'><strong>ตู้แนะนำ</strong></td><td '+tn+' style="color:#085041">'+recPanel+' ช่อง ('+col+'+'+col+')</td></tr>'
+        +'<tr><td '+tl+'>ช่องเหลือ ซ้าย → เติมได้</td><td '+tn+' style="color:'+(freeL<=0?'#c00':'#185FA5')+'">'+fillTxt(freeL)+'</td></tr>'
+        +'<tr><td '+tl+'>ช่องเหลือ ขวา → เติมได้</td><td '+tn+' style="color:'+(freeR<=0?'#c00':'#185FA5')+'">'+fillTxt(freeR)+'</td></tr>'
+        +'<tr><td '+tl+'>การใช้งานช่อง</td><td '+tn+' style="color:'+utilCol+'">'+util+'% (รวมเหลือ '+headroom+' ช่อง)</td></tr>'
+        +'</table>'
+        /* ── ตารางเฮดรูมแอมป์ ── */
+        +(mainAT>0
+          ? '<div style="font-size:11px;font-weight:700;color:#185FA5;margin:8px 0 4px">โหลดที่ยังเติมเข้าตู้ได้อีก ('+mainAT+'AT)</div>'
+            +'<table style="border-collapse:collapse;font-size:11px">'
+            +'<tr style="background:#E6F1FB;color:#185FA5">'
+            +'<th style="text-align:left;padding:3px 10px;border:1px solid #cfe0f2">รายการ</th>'
+            +'<th style="text-align:center;padding:3px 10px;border:1px solid #cfe0f2">ค่า</th></tr>'
+            +'<tr><td '+tl+'>Ib_max ปัจจุบัน (เฟสหนักสุด)</td><td '+tn+'>'+maxIbR+' A</td></tr>'
+            +'<tr><td '+tl+'>เพดานโหลด/เฟส (Main÷1.25)</td><td '+tn+'>'+Math.round(mainCap*10)/10+' A</td></tr>'
+            +'<tr style="background:#E1F5EE"><td '+tl+'><strong>เติมได้อีก/เฟส</strong></td><td '+tn+' style="color:'+ampCol+'">≈ '+ampHead+' A</td></tr>'
+            +'<tr><td '+tl+'>โหลด Main ปัจจุบัน</td><td '+tn+' style="color:'+ampCol+'">'+ampPct+'%</td></tr>'
+            +'</table>'
+            +'<div style="font-size:10px;color:#999;margin-top:3px">* ใส่เบรกเกอร์ลูกย่อยได้ตามช่องว่าง แต่ผลรวมโหลดเพิ่มของ<strong>เฟสใดเฟสหนึ่ง</strong>ต้องไม่ทำให้ Ib เกิน ≈'+ampHead+'A '
+            +(nextMain?'มิฉะนั้นต้องขยับ Main เป็น '+nextMain+'AT':'')+' — เลือกกระจายเฟสให้สมดุล (ดู Phase balance)</div>'
+          : '<div style="font-size:10px;color:#999;margin-top:3px">* เลือก Main breaker ก่อน เพื่อคำนวณเฮดรูมแอมป์ที่เติมได้</div>')
+        +'<div style="font-size:10px;color:#999;margin-top:3px">* มาตรฐานตู้: 12 / 18 / 24 / 30 / 36 / 42 ช่อง — เติมข้ามฝั่งไม่ได้, 3P ต้องการ 3 ช่องติดกัน '
+        +(util>=90?'<span style="color:#c00">⚠️ ช่องเหลือน้อย เผื่อขนาดถัดไป ('+(STD_PANEL[STD_PANEL.indexOf(recPanel)+1]||'>42')+' ช่อง)</span>':'')+'</div>'
+        +'</div>';
+    } else {
+      panelHtml='<div class="warn">⚠️ ช่องที่ต้องใช้ = '+need+' ช่อง เกินตู้มาตรฐานสูงสุด (42 ช่อง) — ต้องใช้ตู้ ≥2 ใบ หรือตู้สั่งทำพิเศษ</div>';
+    }
+  }
+  document.getElementById('sb').innerHTML=
+    sc('โหลดรวม (kW)',totKW.toFixed(1)+' kW','#E6F1FB','#185FA5')+
+    sc('กระแสโหลด max / เฟส',maxIbR+' A','#E6F1FB','#185FA5')+
+    sc('วงจรใช้งาน',act+' วงจร','#E1F5EE','#085041')+
+    sc('SPACE',spc+' ช่อง','#f5f5f5','#aaa')+
+    balHtml+warnHtml+panelHtml+bkHtml+swHtml;
+}
+
+/* ── localStorage Auto-Save ────────────────────────────── */
+var LS_KEY = 'lp_sld_acpanel_v1';
+var _saveTimer = null;
+
+function getState(){
+  return {
+    pn: document.getElementById('pn').value,
+    pv: document.getElementById('pv').value,
+    pm: document.getElementById('pm').value,
+    pic: document.getElementById('pic').value,
+    pc: document.getElementById('pc').value,
+    cw: document.getElementById('cwSlider').value,
+    db: {
+      earth: document.getElementById('dbEarth').value,
+      fault: document.getElementById('dbFault').value,
+      method: document.getElementById('dbMethod').value,
+      temp: document.getElementById('dbTemp').value,
+      group: document.getElementById('dbGroup').value,
+      demand: document.getElementById('dbDemand').value,
+      vdrop: document.getElementById('dbVdrop').value,
+      insul: document.getElementById('dbInsul').value,
+      cond: document.getElementById('dbCond').value,
+      spare: document.getElementById('dbSpare').value,
+      start: document.getElementById('dbStart').value
+    },
+    cc: CC
+  };
+}
+
+function applyState(s){
+  if(!s) return;
+  if(s.pn) document.getElementById('pn').value = s.pn;
+  if(s.pv) document.getElementById('pv').value = s.pv;
+  if(s.pm) document.getElementById('pm').value = s.pm;
+  if(s.pic) document.getElementById('pic').value = s.pic;
+  if(s.pc) document.getElementById('pc').value = s.pc;
+  if(s.cw){ document.getElementById('cwSlider').value = s.cw; onCW(s.cw); }
+  if(s.db){
+    var d=s.db;
+    if(d.earth) document.getElementById('dbEarth').value=d.earth;
+    if(d.fault) document.getElementById('dbFault').value=d.fault;
+    if(d.method) document.getElementById('dbMethod').value=d.method;
+    if(d.temp) document.getElementById('dbTemp').value=d.temp;
+    if(d.group) document.getElementById('dbGroup').value=d.group;
+    if(d.demand) document.getElementById('dbDemand').value=d.demand;
+    if(d.vdrop) document.getElementById('dbVdrop').value=d.vdrop;
+    if(d.insul) document.getElementById('dbInsul').value=d.insul;
+    if(d.cond) document.getElementById('dbCond').value=d.cond;
+    if(d.spare) document.getElementById('dbSpare').value=d.spare;
+    if(d.start) document.getElementById('dbStart').value=d.start;
+  }
+  if(s.cc && Array.isArray(s.cc)) CC = s.cc;
+}
+
+function autoSave(){
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(function(){
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(getState()));
+      var el = document.getElementById('save-status');
+      if(el){ el.textContent = '💾 บันทึกแล้ว ' + new Date().toLocaleTimeString('th-TH'); el.style.color='#2a9d2a'; }
+    } catch(e){}
+  }, 800);
+}
+
+function loadFromStorage(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      applyState(JSON.parse(raw));
+      var el = document.getElementById('save-status');
+      if(el){ el.textContent = '📂 โหลดข้อมูลที่บันทึกไว้แล้ว'; el.style.color='#1a6fb5'; }
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+function clearStorage(){
+  if(!confirm('ล้างข้อมูลที่บันทึกไว้ทั้งหมด แล้วโหลดค่าเริ่มต้น?')) return;
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+/* FIX: ล้างเป็น "หน้าเปล่า" จริงๆ ไม่ว่าก่อนหน้านี้จะมีข้อมูลอะไรอยู่ (DEFAULT_STATE/localStorage/ที่ผู้ใช้กรอกเอง)
+   ต่างจาก Reset ซึ่ง reload กลับไปที่ DEFAULT_STATE (ซึ่งอาจไม่ใช่หน้าเปล่าถ้ามีการตั้งค่าเริ่มต้นไว้แล้ว) */
+function newBlank(){
+  if(!confirm('ล้างข้อมูลทั้งหมดเป็นหน้าเปล่า — ข้อมูลปัจจุบันจะหายไปถ้ายังไม่ได้ Export ไว้ ต้องการดำเนินการต่อหรือไม่?')) return;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  ['pn','pv','pm','pic','pc'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['dbEarth','dbFault','dbMethod','dbTemp','dbGroup','dbDemand','dbVdrop','dbInsul','dbCond','dbSpare','dbStart'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.value='';
+  });
+  setStatus('pn-status','','');
+  document.getElementById('cwSlider').value='130';
+  onCW('130');
+  CC=[];
+  renderTable();
+  autoSave();
+}
+
+/* ย่อ/ขยายการ์ด DESIGN BASIS / ASSUMPTIONS */
+function toggleDB(){
+  var body=document.getElementById('dbBody');
+  var arrow=document.getElementById('dbArrow');
+  var isOpen=body.style.display!=='none';
+  body.style.display=isOpen?'none':'';
+  arrow.textContent=isOpen?'▸':'▾';
+}
+
+/* hook auto-save เข้ากับทุก render */
+var _origRenderTable = null;
+function renderTableWithSave(){
+  renderTable();
+  autoSave();
+}
+
+/* Export JSON file — เลือก folder ได้ + จำ folder ล่าสุด */
+var _lastDirHandle = null;     /* directory handle ที่ "ใช้ได้แล้ว" (permission granted) */
+var _pendingDirHandle = null;  /* directory handle ที่โหลดมาจาก IndexedDB แต่ยังไม่ได้ขอ permission ใหม่ (ต้องรอ user gesture) */
+
+/* ── FIX: จำ "โฟลเดอร์ล่าสุด" ให้ข้ามการเปิดไฟล์ใหม่ได้จริง ──────────────
+   เดิม _lastDirHandle เป็นแค่ตัวแปร JS ธรรมดา หายทันทีที่ reload หน้า (ค้างแค่ใน session เดียว)
+   ตอนนี้บันทึก FileSystemDirectoryHandle ลง IndexedDB จริง แล้วโหลดคืนตอนเปิดไฟล์ครั้งถัดไป
+   (Chrome/Edge รองรับ — Safari/Firefox ไม่มี File System Access API จะ fallback เป็นดาวน์โหลดแบบเดิมเหมือนเดิม) */
+var _IDB_NAME='lp_sld_fs', _IDB_STORE='handles', _IDB_KEY='lastDir', _IDB_FILEKEY='lastFile';
+var _lastFileHandle = null;      /* ไฟล์ล่าสุดที่ Export/Import (ใช้ overwrite ซ้ำ + ใช้เป็น startIn ให้ picker เปิด folder เดิม) */
+var _pendingFileHandle = null;
+function _idbOpen(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB){ rej(new Error('no indexedDB')); return; }
+    var req = indexedDB.open(_IDB_NAME, 1);
+    req.onupgradeneeded = function(){ req.result.createObjectStore(_IDB_STORE); };
+    req.onsuccess = function(){ res(req.result); };
+    req.onerror = function(){ rej(req.error); };
+  });
+}
+async function _idbSaveDirHandle(handle){
+  return _idbPut(_IDB_KEY, handle);
+}
+async function _idbPut(key, handle){
+  try{
+    var db = await _idbOpen();
+    await new Promise(function(res){
+      var tx = db.transaction(_IDB_STORE,'readwrite');
+      tx.objectStore(_IDB_STORE).put(handle, key);
+      tx.oncomplete = res; tx.onerror = res;
+    });
+  }catch(e){ /* เบราว์เซอร์นี้บันทึก handle ลง IndexedDB ไม่ได้ — เงียบไว้ ไม่กระทบการทำงานหลัก */ }
+}
+async function _idbGet(key){
+  try{
+    var db = await _idbOpen();
+    return await new Promise(function(res){
+      var tx = db.transaction(_IDB_STORE,'readonly');
+      var req = tx.objectStore(_IDB_STORE).get(key);
+      req.onsuccess = function(){ res(req.result||null); };
+      req.onerror = function(){ res(null); };
+    });
+  }catch(e){ return null; }
+}
+async function _idbLoadDirHandle(){
+  return _idbGet(_IDB_KEY);
+}
+/* เรียกตอนเปิดไฟล์ — เช็คว่า permission ของ folder เดิมยังอยู่ไหม (เช็คได้โดยไม่ต้องมี user gesture) */
+async function _restoreLastDir(){
+  if(!window.showSaveFilePicker) return;  /* เบราว์เซอร์ไม่รองรับ File System Access API เลย */
+  var h = await _idbLoadDirHandle();
+  if(h){
+    try{
+      var perm = await h.queryPermission({mode:'readwrite'});
+      if(perm==='granted'){ _lastDirHandle = h; }
+      else { _pendingDirHandle = h; }
+    }catch(e){}
+  }
+  /* กู้คืน "ไฟล์ล่าสุด" ด้วย — กรณีเบราว์เซอร์ไม่มี getParent() จะใช้ไฟล์นี้เป็นทั้ง startIn (เปิด folder เดิม) และเป้าหมาย overwrite ของ Quick Export */
+  var f = await _idbGet(_IDB_FILEKEY);
+  if(f){
+    try{
+      var fperm = await f.queryPermission({mode:'readwrite'});
+      if(fperm==='granted'){ _lastFileHandle = f; }
+      else { _pendingFileHandle = f; }
+    }catch(e){}
+  }
+  if(_lastDirHandle || _lastFileHandle){
+    _showQuickBtn();
+    var el=document.getElementById('save-status');
+    if(el){ el.textContent='📁 จำตำแหน่งล่าสุดไว้แล้ว: '+((_lastDirHandle&&_lastDirHandle.name)||(_lastFileHandle&&_lastFileHandle.name)||''); el.style.color='#1a6fb5'; }
+  }
+}
+/* เรียกจากปุ่ม Export/Import (อยู่ใน user-gesture context) เพื่อขอ permission คืนแบบไม่ต้องเปิด file picker ใหม่ */
+async function _reclaimPendingDir(){
+  if(!_lastDirHandle && _pendingDirHandle){
+    try{
+      var perm = await _pendingDirHandle.requestPermission({mode:'readwrite'});
+      if(perm==='granted'){ _lastDirHandle=_pendingDirHandle; }
+    }catch(e){}
+  }
+  if(!_lastFileHandle && _pendingFileHandle){
+    try{
+      var fperm = await _pendingFileHandle.requestPermission({mode:'readwrite'});
+      if(fperm==='granted'){ _lastFileHandle=_pendingFileHandle; }
+    }catch(e){}
+  }
+}
+
+async function exportJSON(){
+  var fileName = (document.getElementById('pn').value || 'SLD') + '_data.json';
+  var jsonStr  = JSON.stringify(getState(), null, 2);
+
+  /* ── ใช้ File System Access API (Chrome/Edge) ── */
+  if(window.showSaveFilePicker){
+    try {
+      await _reclaimPendingDir();  /* ลองขอ permission คืนจาก folder ที่จำไว้ข้าม session (ถ้ามี) — อยู่ใน user-gesture context ตรงนี้พอดี */
+      /* ถ้ามี lastDir (session นี้ หรือกู้คืนจาก IndexedDB ของ session ก่อน) → เปิด dialog ที่ folder นั้น */
+      var opts = {
+        suggestedName: fileName,
+        types: [{ description: 'JSON File', accept: {'application/json': ['.json']} }]
+      };
+      if(_lastDirHandle){
+        /* Chrome ≥ 111: startIn รับ FileSystemDirectoryHandle */
+        opts.startIn = _lastDirHandle;
+      } else if(_lastFileHandle){
+        /* ไม่มี dir handle (เบราว์เซอร์ไม่มี getParent) → ใช้ "ไฟล์ล่าสุด" เป็น startIn picker จะเปิดที่ folder เดียวกันให้เอง */
+        opts.startIn = _lastFileHandle;
+      } else {
+        /* ดึงชื่อ folder ล่าสุดจาก localStorage (เป็น hint แต่ไม่ได้ชี้ path จริง) */
+        var lastPath = localStorage.getItem('lp_sld_lastExportDir');
+        /* ไม่สามารถ restore handle ได้โดยตรง — แค่แสดง hint ใน status */
+        var el = document.getElementById('save-status');
+        if(el && lastPath){
+          el.textContent = '📁 folder ล่าสุด: ' + lastPath;
+          el.style.color = '#1a6fb5';
+        }
+      }
+
+      var fileHandle = await window.showSaveFilePicker(opts);
+
+      /* จำ "ไฟล์ล่าสุด" ไว้ — ใช้เป็น startIn (เปิด folder เดิม) + เป้าหมาย overwrite ของ Quick Export ข้าม reload ได้ */
+      _lastFileHandle = fileHandle;
+      _idbPut(_IDB_FILEKEY, fileHandle);
+
+      /* จำ directory handle ไว้ใช้ครั้งถัดไป — ทั้งใน session นี้ และข้าม reload ผ่าน IndexedDB (เฉพาะเบราว์เซอร์ที่มี getParent) */
+      if(fileHandle.getParent){ /* Chrome ≥ 119 (ยังไม่ ship จริงในเวอร์ชันส่วนใหญ่ — มี file handle เป็น fallback แล้ว) */
+        try { _lastDirHandle = await fileHandle.getParent(); _idbSaveDirHandle(_lastDirHandle); } catch(e){}
+      }
+
+      /* บันทึก hint ชื่อ folder ลง localStorage */
+      var displayPath = (_lastDirHandle && _lastDirHandle.name) || fileName;
+      localStorage.setItem('lp_sld_lastExportDir', displayPath);
+
+      var writable = await fileHandle.createWritable();
+      await writable.write(jsonStr);
+      await writable.close();
+
+      /* แสดงปุ่ม Quick Export */
+      _showQuickBtn();
+
+      var el = document.getElementById('save-status');
+      if(el){
+        el.textContent = '✅ Export สำเร็จ: ' + fileHandle.name
+          + (_lastDirHandle ? '  📁 ' + _lastDirHandle.name : '  📁 จำตำแหน่งไว้แล้ว');
+        el.style.color = '#2a9d2a';
+      }
+      return;
+    } catch(err){
+      if(err.name === 'AbortError') return;   /* user กด Cancel */
+      console.warn('showSaveFilePicker error:', err);
+      /* fall-through → fallback */
+    }
+  }
+
+  /* ── Fallback: download แบบเดิม (Firefox / Safari) ── */
+  var blob = new Blob([jsonStr], {type:'application/json'});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href   = url;
+  a.download = fileName;
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+
+  var el = document.getElementById('save-status');
+  if(el){ el.textContent = '✅ Export: ' + fileName + ' (ดาวน์โหลดอัตโนมัติ)'; el.style.color='#2a9d2a'; }
+}
+
+/* Import JSON file — FIX: เพิ่มจำ folder ล่าสุดให้เหมือนฝั่ง Export (เดิม import ใช้ <input type=file> ซึ่งสั่ง startIn ไม่ได้) */
+async function importJSON(){
+  if(window.showOpenFilePicker){
+    try{
+      await _reclaimPendingDir();
+      var opts = { types: [{ description: 'JSON File', accept: {'application/json': ['.json']} }] };
+      if(_lastDirHandle) opts.startIn = _lastDirHandle;
+      else if(_lastFileHandle) opts.startIn = _lastFileHandle;  /* เปิด picker ที่ folder เดิม แม้ไม่มี getParent */
+      var picked = await window.showOpenFilePicker(opts);
+      var fileHandle = picked[0];
+
+      /* จำ "ไฟล์ล่าสุด" — ใช้เป็น startIn ครั้งหน้า + เป้าหมาย Quick Export */
+      _lastFileHandle = fileHandle;
+      _idbPut(_IDB_FILEKEY, fileHandle);
+
+      /* จำ directory handle ไว้ใช้ครั้งถัดไป (เฉพาะเบราว์เซอร์ที่มี getParent) */
+      if(fileHandle.getParent){
+        try { _lastDirHandle = await fileHandle.getParent(); _idbSaveDirHandle(_lastDirHandle); } catch(e){}
+      }
+      localStorage.setItem('lp_sld_lastExportDir', (_lastDirHandle && _lastDirHandle.name) || fileHandle.name);
+
+      var file = await fileHandle.getFile();
+      var text = await file.text();
+      var s = JSON.parse(text);
+      applyState(s);
+      localStorage.setItem(LS_KEY, JSON.stringify(getState()));
+      renderTable(); onCW(document.getElementById('cwSlider').value);
+      _showQuickBtn();
+
+      var el = document.getElementById('save-status');
+      if(el){
+        el.textContent = '✅ Import สำเร็จ: ' + file.name + (_lastDirHandle ? '  📁 ' + _lastDirHandle.name : '  📁 จำตำแหน่งไว้แล้ว');
+        el.style.color = '#2a9d2a';
+      }
+      return;
+    } catch(err){
+      if(err.name === 'AbortError') return;  /* user กด Cancel */
+      console.warn('showOpenFilePicker error:', err);
+      /* fall-through → fallback */
+    }
+  }
+
+  /* ── Fallback: เลือกไฟล์แบบเดิม (Firefox / Safari — ไม่รองรับ File System Access API จะจำ folder ไม่ได้) ── */
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try {
+        var s = JSON.parse(ev.target.result);
+        applyState(s);
+        localStorage.setItem(LS_KEY, JSON.stringify(getState()));
+        renderTable(); onCW(document.getElementById('cwSlider').value);
+        var el = document.getElementById('save-status');
+        if(el){ el.textContent = '✅ Import สำเร็จ: ' + file.name; el.style.color='#2a9d2a'; }
+      } catch(err){ alert('ไฟล์ JSON ไม่ถูกต้อง: ' + err.message); }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+/* ── JSON ──────────────────────────────────────────────── */
+function mkPayload(){
+  var info=mkInfo();
+  return{
+    panelName:document.getElementById('pn').value,
+    voltage:(document.getElementById('pv').value||'3Ph 400/230V')+' (IEC 60038)',
+    mainBreaker:document.getElementById('pm').value,
+    mainIC_kA:parseFloat(document.getElementById('pic').value)||25,
+    feederCable:document.getElementById('pc').value,
+    designBasis:{
+      earthingSystem:document.getElementById('dbEarth').value,
+      faultLevel_kA:document.getElementById('dbFault').value,
+      installationMethod:document.getElementById('dbMethod').value,
+      ambientTemp_C:document.getElementById('dbTemp').value,
+      groupingFactor:document.getElementById('dbGroup').value,
+      demandFactor:document.getElementById('dbDemand').value,
+      maxVoltageDrop_pct:document.getElementById('dbVdrop').value,
+      cableInsulation:document.getElementById('dbInsul').value,
+      loadedConductors:document.getElementById('dbCond').value,
+      spareFuturePct:document.getElementById('dbSpare').value,
+      motorStartingCurrent:document.getElementById('dbStart').value,
+      note:'หมายเหตุประกอบแบบ (documentation only) — ไม่ได้ใช้แก้สมการ Ib/breaker/cable อัตโนมัติ ผู้ออกแบบต้องตรวจสอบค่าจริงตามสภาพหน้างาน'
+    },
+    standard:'IEC 60038 / IEC 60364-5-52 / IEC 60364-5-54 / วสท. 2001-56',
+    exportedAt:new Date().toISOString(),
+    circuits:CC.map(function(c,i){
+      var pf=c.pf!=null?c.pf:0.85;
+      var ib=calcIb(c.kw,c.ph,pf);
+      var a=calcAuto(c.kw,c.ph,pf);
+      return{name:c.n,kw:c.kw,pf:pf,
+        ib_A:Math.round(ib*10)/10,
+        phase:c.ph,phase_pole:c.phase||'—',
+        side:c.sd,slot:info[i].lbl,
+        breaker:c.mb?c.bk:a.bk,
+        conductor:c.mc?c.cd:a.cd,
+        raceway:c.rw};
+    })
+  };
+}
+function showJSON(){
+  document.getElementById('jtxt').value=JSON.stringify(mkPayload(),null,2);
+  document.getElementById('jmod').classList.add('show');
+}
+function copyJSON(){
+  var text=document.getElementById('jtxt').value;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){alert('คัดลอกแล้ว ✓');}).catch(function(){fbCopy(text);});
+  } else { fbCopy(text); }
+}
+function fbCopy(text){
+  var ta=document.getElementById('jtxt');
+  ta.select();ta.setSelectionRange(0,99999);
+  document.execCommand('copy');
+  alert('คัดลอกแล้ว ✓');
+}
+
+/* ── Export PNG ────────────────────────────────────────── */
+function exportPNG(){
+  var svg=document.querySelector('#dw svg');
+  if(!svg){alert('กด ↺ อัปเดต ก่อนครับ');return;}
+  var sc=parseInt(document.getElementById('pngScale').value)||4;
+  var xml=new XMLSerializer().serializeToString(svg);
+  var vb=svg.getAttribute('viewBox').split(' ').map(Number);
+  var W=vb[2]*sc,H=vb[3]*sc;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  var img=new Image();
+  img.onload=function(){
+    ctx.drawImage(img,0,0,W,H);
+    cv.toBlob(function(blob){
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url;a.download=(document.getElementById('pn').value||'SLD')+'_'+sc+'x.png';a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    },'image/png');
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}
+
+/* ── Export PNG (Wiring Diagram — Vertical Busbar) ───────── */
+function exportWiringPNG(){
+  var svg=document.querySelector('#vw svg');
+  if(!svg){alert('ยังไม่มี circuit ให้วาด — เพิ่ม circuit ในตารางก่อนครับ');return;}
+  var sc=parseInt(document.getElementById('pngScale').value)||4;
+  var xml=new XMLSerializer().serializeToString(svg);
+  var vb=svg.getAttribute('viewBox').split(' ').map(Number);
+  var W=vb[2]*sc,H=vb[3]*sc;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  var img=new Image();
+  img.onload=function(){
+    ctx.drawImage(img,0,0,W,H);
+    cv.toBlob(function(blob){
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url;a.download=(document.getElementById('pn').value||'AC-PANEL')+'_wiring_'+sc+'x.png';a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    },'image/png');
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}
+
+/* ── Export DXF (CAD vector) — diagram + summary tables, embedded font ── */
+function svgACI(c){
+  if(!c) return 7; c=c.toLowerCase();
+  if(c.indexOf('1a6fb5')>-1||c.indexOf('185fa5')>-1||c.indexOf('378add')>-1) return 5;
+  if(c.indexOf('c0392b')>-1||c.indexOf('a32d2d')>-1) return 1;
+  if(c.indexOf('1a7a50')>-1||c.indexOf('085041')>-1) return 3;
+  return 7;
+}
+function dxfStr(s){
+  var out='';
+  for(var i=0;i<s.length;i++){
+    var cc=s.charCodeAt(i);
+    out += cc>126 ? '\\U+'+('0000'+cc.toString(16).toUpperCase()).slice(-4) : s.charAt(i);
+  }
+  return out;
+}
+function exportDXF(){
+  var svg=document.querySelector('#dw svg');
+  if(!svg){alert('กด ↺ อัปเดต ก่อนครับ');return;}
+  var fontFile=(document.getElementById('dxfFont').value||'Tahoma.ttf').trim();
+  var vb=svg.getAttribute('viewBox').split(' ').map(Number), Wv=vb[2], H=vb[3], o=[];
+  function p(){for(var i=0;i<arguments.length;i++)o.push(arguments[i]);}
+  function fx(x){return (+x).toFixed(3);}
+  function fy(y){return (H-(+y)).toFixed(3);}
+  function L(x1,y1,x2,y2,a){p('0','LINE','8','SLD','62',String(a),'10',fx(x1),'20',fy(y1),'30','0','11',fx(x2),'21',fy(y2),'31','0');}
+  function C(cx,cy,r,a){p('0','CIRCLE','8','SLD','62',String(a),'10',fx(cx),'20',fy(cy),'30','0','40',(+r).toFixed(3));}
+  function T(x,y,hgt,str,a,anc){
+    p('0','TEXT','8','TEXT','7','SLDFONT','62',String(a),'10',fx(x),'20',fy(y),'30','0','40',(+hgt).toFixed(3),'1',dxfStr(str));
+    var ha=anc==='middle'?1:anc==='end'?2:0;
+    if(ha) p('72',String(ha),'11',fx(x),'21',fy(y),'31','0');
+  }
+  /* simple grid table in SVG coords (y down); aligns right of the diagram */
+  function dxfTable(x0,y0,title,header,rows,titleColor){
+    var rh=16, c1=235, c2=70, w=c1+c2;
+    T(x0,y0,11,title,titleColor||5,'start');
+    var ty=y0+8, all=[header].concat(rows);
+    for(var r=0;r<all.length;r++){
+      var ry=ty+r*rh;
+      L(x0,ry,x0+w,ry,7);
+      T(x0+5,ry+11,9,all[r][0],r===0?5:7,'start');
+      T(x0+c1+c2/2,ry+11,9,all[r][1],r===0?5:7,'middle');
+    }
+    var by=ty+all.length*rh;
+    L(x0,by,x0+w,by,7);
+    L(x0,ty,x0,by,7); L(x0+c1,ty,x0+c1,by,7); L(x0+w,ty,x0+w,by,7);
+    return by;
+  }
+  p('0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$TEXTSTYLE','7','SLDFONT','0','ENDSEC');
+  p('0','SECTION','2','TABLES',
+    '0','TABLE','2','LAYER','70','2',
+    '0','LAYER','2','SLD','70','0','62','7','6','CONTINUOUS',
+    '0','LAYER','2','TEXT','70','0','62','7','6','CONTINUOUS',
+    '0','ENDTAB',
+    '0','TABLE','2','STYLE','70','1',
+    '0','STYLE','2','SLDFONT','70','0','40','0','41','1','50','0','71','0','42','2.5','3',fontFile,'4','',
+    '0','ENDTAB',
+    '0','ENDSEC');
+  p('0','SECTION','2','ENTITIES');
+  function PTS(el){return (el.getAttribute('points')||'').trim().split(/\s+/).map(function(s){return s.split(',').map(Number);});}
+  svg.querySelectorAll('line').forEach(function(el){
+    L(el.getAttribute('x1'),el.getAttribute('y1'),el.getAttribute('x2'),el.getAttribute('y2'),svgACI(el.getAttribute('stroke')));
+  });
+  svg.querySelectorAll('rect').forEach(function(el){
+    var st=el.getAttribute('stroke'); if(!st||st==='none') return;
+    var x=+el.getAttribute('x'),y=+el.getAttribute('y'),w=+el.getAttribute('width'),hh=+el.getAttribute('height'),a=svgACI(st);
+    L(x,y,x+w,y,a);L(x+w,y,x+w,y+hh,a);L(x+w,y+hh,x,y+hh,a);L(x,y+hh,x,y,a);
+  });
+  svg.querySelectorAll('polygon').forEach(function(el){
+    var P=PTS(el),a=svgACI(el.getAttribute('stroke'));
+    for(var i=0;i<P.length;i++){var q=P[(i+1)%P.length];L(P[i][0],P[i][1],q[0],q[1],a);}
+  });
+  svg.querySelectorAll('polyline').forEach(function(el){
+    var P=PTS(el),a=svgACI(el.getAttribute('stroke'));
+    for(var i=0;i<P.length-1;i++) L(P[i][0],P[i][1],P[i+1][0],P[i+1][1],a);
+  });
+  svg.querySelectorAll('circle').forEach(function(el){
+    C(el.getAttribute('cx'),el.getAttribute('cy'),el.getAttribute('r'),svgACI(el.getAttribute('fill')||el.getAttribute('stroke')));
+  });
+  svg.querySelectorAll('text').forEach(function(el){
+    var str=(el.textContent||'').trim(); if(!str) return;
+    var hgt=(parseFloat(el.getAttribute('font-size'))||10)*0.95;
+    T(el.getAttribute('x'),el.getAttribute('y'),hgt,str,svgACI(el.getAttribute('fill')),el.getAttribute('text-anchor'));
+  });
+  /* ── BOM: breaker schedule + safety-switch tables (right of diagram) ── */
+  var bkTally={},bkOrder=[],swTally={},swOrder=[];
+  function atOf(k){var m=k.match(/(\d+)\s*A/);return m?parseInt(m[1]):0;}
+  CC.forEach(function(c){
+    if(isSp(c)||!(c.kw>0)) return;
+    var pf=c.pf!=null?c.pf:0.85;
+    var bV=c.mb?c.bk:calcAuto(c.kw,c.ph,pf).bk;
+    var mAT=(bV||'').match(/(\d+)\s*AT/i); if(!mAT) return;
+    var pm2=(bV||'').match(/(\d)P/i), pole=pm2?pm2[1]+'P':(c.ph||'');
+    var key=pole+' '+mAT[1]+'AT';
+    if(!(key in bkTally)){bkTally[key]=0;bkOrder.push(key);}
+    bkTally[key]++;
+    if(isCDU(c)){
+      var sw=nextSW(parseInt(mAT[1])), sk=pole+' '+sw+'A';
+      if(!(sk in swTally)){swTally[sk]=0;swOrder.push(sk);}
+      swTally[sk]++;
+    }
+  });
+  bkOrder.sort(function(a,b){return atOf(a)-atOf(b);});
+  swOrder.sort(function(a,b){return atOf(a)-atOf(b);});
+  var pmStr=document.getElementById('pm').value;
+  var mainICStr=document.getElementById('pic').value||'25';
+  var totBk=bkOrder.reduce(function(s,k){return s+bkTally[k];},0)+(pmStr?1:0);
+  var bkRows=[]; if(pmStr) bkRows.push(['Main - '+pmStr,'1']);
+  bkOrder.forEach(function(k){bkRows.push(['CB '+k+' '+mainICStr+'kA',String(bkTally[k])]);});
+  var tx0=Wv+40;
+  var nextY=30;
+  if(bkRows.length){
+    nextY=dxfTable(tx0,nextY,'BREAKER SCHEDULE  (total '+totBk+')',['BREAKER','QTY'],bkRows,5);
+    nextY+=34;
+  }
+  if(swOrder.length){
+    var totSw=swOrder.reduce(function(s,k){return s+swTally[k];},0);
+    var swRows=swOrder.map(function(k){return ['Safety Switch '+k,String(swTally[k])];});
+    dxfTable(tx0,nextY,'SAFETY SWITCH - CDU  (total '+totSw+')',['SAFETY SWITCH','QTY'],swRows,2);
+  }
+  p('0','ENDSEC','0','EOF');
+  var blob=new Blob([o.join('\r\n')],{type:'application/dxf'});
+  var url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=(document.getElementById('pn').value||'SLD')+'.dxf'; a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+
+/* ── SVG Builder ───────────────────────────────────────── */
+function buildSVG(){
+  var info=mkInfo();
+  if(!info.length) return null;
+
+  /* SUGGESTION 1 (v4): Interleave layout
+     วงจร L เรียงจากซ้ายหา mainX, วงจร R เรียงจาก mainX ออกขวา
+     จัดตำแหน่ง cx ตาม index ของแต่ละฝั่ง */
+  var Lc=info.filter(function(d){return d.c.sd==='L';});
+  var Rc=info.filter(function(d){return d.c.sd==='R';});
+
+  /* BUG 3 FIX (v4): PR เพิ่มจาก 20 → 100 กัน label ตัดขอบ */
+  var CW=parseInt(document.getElementById("cwSlider").value)||130, PL=55, PR=100;
+  var W=PL+(Lc.length+Rc.length)*CW+PR;
+
+  var Y={
+    dbTop:30,cable:90,encTop:108,
+    mccbTop:118,mccbBot:148,
+    busTop:174,busBot:207,
+    bkrTop:229,bkrBot:255,
+    lbl1:243,lbl2:257,
+    swTop:277,swBot:303,
+    arrCDU:327,arrOth:313,
+    nameY:351,vaY:365,cd1Y:379,rwY:393,
+    H:425
+  };
+
+  var mainX=Lc.length>0&&Rc.length>0?PL+Lc.length*CW
+    :Lc.length>0?PL+Lc.length*CW/2:PL+Rc.length*CW/2;
+
+  var B1='#1a6fb5',B1f='#e3f0fc',R1='#c0392b',G1='#1a7a50',DK='#1a1a1a',MD='#555',LT='#999';
+
+  function tx(x,y,str,sz,fw,col,anc){
+    return'<text x="'+x+'" y="'+y+'" text-anchor="'+(anc||'middle')+
+      '" font-size="'+(sz||11)+'" font-weight="'+(fw||'normal')+
+      '" fill="'+(col||DK)+'" font-family="Arial,Helvetica,sans-serif">'+ex(String(str))+'</text>';
+  }
+  function ln(x1,y1,x2,y2,col,sw,dash){
+    return'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+
+      '" stroke="'+(col||DK)+'" stroke-width="'+(sw||1.4)+'"'+
+      (dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  }
+  function bx(x,y,w,h,fi,st,sw,rx){
+    return'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+
+      '" rx="'+(rx||2)+'" fill="'+fi+'" stroke="'+st+'" stroke-width="'+(sw||1.2)+'"/>';
+  }
+  function dot(cx,cy,r,col){return'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r||3)+'" fill="'+(col||DK)+'"/>';}
+  function polyPts(cx,cy,r,n){
+    var p=[];
+    for(var i=0;i<n;i++){
+      var a=-Math.PI/2+i*2*Math.PI/n;
+      p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));
+    }
+    return p.join(' ');
+  }
+  function symCB(cx,top,bot,col){
+    var h=bot-top;
+    var r=Math.max(2.8,h*0.12);
+    var cyT=top+r+1, cyB=bot-r-1;
+    var off=r+2, bow=Math.max(5,h*0.22), seg=5, s='';
+    s+=ln(cx,top,cx,cyT-r,col,1.4);
+    s+=ln(cx,cyB+r,cx,bot,col,1.4);
+    s+='<polygon points="'+polyPts(cx,cyT,r,7)+'" fill="#fff" stroke="'+col+'" stroke-width="1.3"/>';
+    s+='<polygon points="'+polyPts(cx,cyB,r,7)+'" fill="#fff" stroke="'+col+'" stroke-width="1.3"/>';
+    var pts=[];
+    for(var i=0;i<=seg;i++){
+      var t=i/seg, y=cyT+(cyB-cyT)*t, x=cx+off+bow*(4*t*(1-t));
+      pts.push(x.toFixed(1)+','+y.toFixed(1));
+    }
+    s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    return s;
+  }
+  function symDisconn(cx,top,bot,col){
+    var s=ln(cx,top,cx,top+10,col,1.5);
+    s+=dot(cx,top+10,2.5,col);
+    s+=ln(cx,top+10,cx+13,top+23,col,2.0);
+    s+=dot(cx,bot-10,2.5,col);
+    s+=ln(cx,bot-10,cx,bot,col,1.5);
+    return s;
+  }
+
+  var s='<svg width="'+W+'" height="'+Y.H+'" viewBox="0 0 '+W+' '+Y.H+'" xmlns="http://www.w3.org/2000/svg">';
+  s+='<rect width="'+W+'" height="'+Y.H+'" fill="#ffffff"/>';
+  s+='<defs><marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">';
+  s+='<path d="M0 1L11 6L0 11" fill="none" stroke="'+DK+'" stroke-width="1.8" stroke-linejoin="round"/></marker></defs>';
+
+  /* feeder line & cable label */
+  s+=ln(mainX,Y.dbTop-20,mainX,Y.mccbTop,DK,1.6);
+  s+=tx(mainX+10,Y.cable,document.getElementById('pc').value,9,'normal',LT,'start');
+
+  /* DB box */
+  var icKA=document.getElementById('pic').value||'25';
+  s+=bx(mainX-90,Y.dbTop,180,44,B1f,B1,1,4);
+  s+=tx(mainX,Y.dbTop+17,'Existing DB',12,'700',B1);
+  s+=tx(mainX,Y.dbTop+33,(document.getElementById('pv').value||'3Ph 400/230V')+'   IC ≥ '+icKA+'kA',10,'normal',MD);
+
+  /* panel enclosure */
+  s+=bx(PL-14,Y.encTop,W-PL-PR+28,Y.busBot-Y.encTop+14,'none',B1,1,4);
+  s+=tx(W-PR,Y.encTop-6,document.getElementById('pn').value+'   ·   '+document.getElementById('pv').value,12,'700',B1,'end');
+
+  /* Main MCCB — SUGGESTION 2 (v4): IC จาก input */
+  s+=symCB(mainX,Y.mccbTop,Y.mccbBot,B1);
+  s+=tx(mainX-14,Y.mccbTop+10,document.getElementById('pm').value,9,'700',B1,'end');
+  s+=tx(mainX-14,Y.mccbTop+22,'IC ≥ '+icKA+'kA  '+(document.getElementById('pv').value||'3Ph 400/230V').replace('3Ph ',''),8,'normal',LT,'end');
+  s+=ln(mainX,Y.mccbBot,mainX,Y.busTop,DK,1.6);
+
+  /* bus bar — แยก L1/L2/L3/N/G ให้ชัดเจนตาม IEC 60364-5-54 (เดิมมีแค่เส้นเดียวไม่ระบุเฟส) */
+  var busColors=[['L1','#c0392b'],['L2','#b8860b'],['L3','#1a7a50'],['N','#1a6fb5'],['G','#2e8b57']];
+  busColors.forEach(function(bc,bi){
+    var by=Y.busTop+3+bi*6.5;
+    s+=ln(PL-12,by,W-PR+12,by,bc[1],2);
+    s+=tx(PL-16,by+3,bc[0],7,'700',bc[1],'end');
+  });
+
+  /* circuits */
+  info.forEach(function(d,ii){
+    var c=d.c,lbl=d.lbl;
+    /* SUGGESTION 1 (v4): cx จาก index ของฝั่ง L/R */
+    var li=info.slice(0,ii).filter(function(x){return x.c.sd==='L';}).length;
+    var ri=info.slice(0,ii).filter(function(x){return x.c.sd==='R';}).length;
+    var cx=c.sd==='L'?PL+li*CW+CW/2:PL+Lc.length*CW+ri*CW+CW/2;
+
+    var is3=c.ph==='3P',bc=is3?R1:G1;
+    var pf=c.pf!=null?c.pf:0.85;
+    var ib=calcIb(c.kw,c.ph,pf);
+    var aa=calcAuto(c.kw,c.ph,pf);
+    var bkV=c.mb?c.bk:aa.bk,cdV=c.mc?c.cd:aa.cd;
+    var bkShort=bkV.replace(c.ph+' ','');
+    var ibDisp=ib>0?'โหลด='+Math.round(ib*10)/10+'A PF='+pf:'';
+    var kwDisp=c.kw>0?(function(v){return parseFloat(v.toFixed(3)).toString()+' kW';})(c.kw):'';
+    /* phase tag A/B/C บน diagram */
+    var phTag=(c.ph==='1P'&&(c.phase==='A'||c.phase==='B'||c.phase==='C'))?' ['+c.phase+']':'';
+
+    s+=ln(cx,Y.busBot,cx,Y.bkrTop,isSp(c)?LT:DK,1.4,isSp(c)?'3,2':'');
+
+    if(isSp(c)){
+      s+=tx(cx,Y.bkrTop+14,'SPACE',9,'normal',LT);
+      s+=tx(cx,Y.bkrTop+28,lbl,8,'normal',LT);
+      return;
+    }
+
+    s+=symCB(cx,Y.bkrTop,Y.bkrBot,bc);
+    s+=tx(cx+14,Y.lbl1,lbl+phTag,       9,'normal',bc,'start');
+    s+=tx(cx+14,Y.lbl2,c.ph+' '+bkShort,9,'700',   bc,'start');
+
+    if(isCDU(c)){
+      s+=ln(cx,Y.bkrBot,cx,Y.swTop,DK,1.4);
+      s+=symDisconn(cx,Y.swTop,Y.swBot,DK);
+      s+=tx(cx+22,Y.swTop+14,'Safety SW '+swAmpFor(c)+'A',8,'700',LT,'start');
+      s+=ln(cx,Y.swBot,cx,Y.arrCDU,DK,1.4);
+      s+='<line x1="'+cx+'" y1="'+Y.arrCDU+'" x2="'+cx+'" y2="'+(Y.nameY-14)+'" stroke="'+DK+'" stroke-width="1.4" marker-end="url(#arr)"/>';
+    } else {
+      s+=ln(cx,Y.bkrBot,cx,Y.arrOth,DK,1.4);
+      s+='<line x1="'+cx+'" y1="'+Y.arrOth+'" x2="'+cx+'" y2="'+(Y.nameY-14)+'" stroke="'+DK+'" stroke-width="1.4" marker-end="url(#arr)"/>';
+    }
+
+    var IX=cx+14;
+    s+=tx(IX,Y.nameY,c.n,12,'700',DK,'start');
+    s+=tx(IX,Y.vaY,kwDisp+(kwDisp&&ibDisp?' · โหลด='+Math.round(calcIb(c.kw,c.ph,c.pf!=null?c.pf:0.85)*10)/10+'A':''),8,'normal',MD,'start');
+    s+=tx(IX,Y.cd1Y,cdV,8,'normal',LT,'start');
+    s+=tx(IX,Y.rwY,c.rw,8,'normal',LT,'start');
+  });
+
+  s+='</svg>';
+  return s;
+}
+
+function draw(){
+  var svg=buildSVG();
+  document.getElementById('dw').innerHTML=svg||
+    '<p style="color:#ccc;padding:24px;text-align:center">ยังไม่มี circuit — กด "+ เพิ่ม circuit"</p>';
+  var vw=buildVerticalWiring();
+  var vwEl=document.getElementById('vw');
+  if(vwEl) vwEl.innerHTML=vw||'<p style="color:#ccc;padding:24px;text-align:center">ยังไม่มี circuit</p>';
+}
+
+/* ══════════════════════════════════════════════════════════
+   VERTICAL BUSBAR WIRING DIAGRAM — ผูกกับ CC[] ข้อมูลจริง
+   เลย์เอาต์: Busbar แนวตั้งกลาง, 3P ฝั่งซ้าย (CDU/AHU style),
+              1P ฝั่งขวา (FCU style), ความสูง dynamic ตาม CC.length
+══════════════════════════════════════════════════════════ */
+function buildVerticalWiring(){
+  if(!CC.length) return null;
+  var info=mkInfo();
+  var Lc=info.filter(function(d){return d.c.sd==='L';});
+  var Rc=info.filter(function(d){return d.c.sd==='R';});
+
+  /* ── Layout constants (zone grid, px) ── */
+  var LBL_L_X=8, LBL_L_W=118;                 // label ฝั่งซ้าย
+  var BKR_L_X=140, BKR_L_W=50;                // breaker 3P ฝั่งซ้าย
+  var BUS_X=204, BUS_W=56;                    // busbar block
+  var L1=210, L2=220, L3=230, NN=240, GG=250; // ตำแหน่ง conductor บน bus
+  var BKR_R_X=270, BKR_R_W=34;                 // breaker 1P ฝั่งขวา
+  var LBL_R_X=316, LBL_R_W=152;                // label ฝั่งขวา
+  var TOTAL_W=480;
+
+  var ROW_H_3P=80;   // ความสูงต่อแถว 3P (รวม gap)
+  var ROW_H_1P=58;   // ความสูงต่อแถว 1P (ขยายเพื่อรองรับบรรทัด Ib เพิ่ม)
+  var TOP_Y=204;     // จุดเริ่มแถวแรก (หลัง MCCB+busbar header) — เผื่อ clearance 18px จาก busTop+38
+  var BOT_PAD=70;    // padding ด้านล่างสำหรับ terminal block
+
+  var leftRows=Lc.length, rightRows=Rc.length;
+  /* FIX: ความสูงต่อแถวต้องดูจาก c.ph จริง (1P/3P) ไม่ใช่สมมติว่าทุกแถวฝั่งซ้าย=3P ฝั่งขวา=1P เสมอ
+     เผื่อกรณีผู้ใช้สลับ ฝั่ง (sd) เอง วงจร 1P ที่หลุดไปฝั่งซ้าย หรือ 3P ที่หลุดไปฝั่งขวา ต้องยังคำนวณความสูงถูกต้อง */
+  function rowH(c){ return c.ph==='3P' ? ROW_H_3P : ROW_H_1P; }
+  var leftH=Lc.reduce(function(s,d){return s+rowH(d.c);},0);
+  var rightH=Rc.reduce(function(s,d){return s+rowH(d.c);},0);
+  var busBodyH=Math.max(leftH,rightH,40);
+  var totalH=TOP_Y+busBodyH+BOT_PAD;
+
+  var B1='#1d4ed8',B1f='#dbeafe',R1='#dc2626',R1f='#fef2f2',
+      C3P='#c2410c',C3Pf='#fff7ed',C1P='#1d4ed8',C1Pf='#eff6ff',
+      DK='#1e293b',MD='#64748b',LT='#94a3b8';
+  var phC={A:'#dc2626',B:'#92400e',C:'#166534'};
+
+  function tx(x,y,str,sz,fw,col,anc){
+    return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anc||'middle')+
+      '" font-family="IBM Plex Mono,monospace" font-size="'+(sz||7)+
+      '" font-weight="'+(fw||'normal')+'" fill="'+(col||DK)+'">'+ex(String(str))+'</text>';
+  }
+  function ln(x1,y1,x2,y2,col,sw,dash){
+    return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+
+      '" stroke="'+(col||DK)+'" stroke-width="'+(sw||1.5)+'"'+
+      (dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  }
+  function rc(x,y,w,h,fi,st,sw,rx){
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+
+      '" rx="'+(rx==null?3:rx)+'" fill="'+fi+'" stroke="'+st+'" stroke-width="'+(sw||1.2)+'"/>';
+  }
+  function dot(cx,cy,r,col){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r||4)+'" fill="'+col+'"/>';}
+
+  var s='<svg viewBox="0 0 '+TOTAL_W+' '+totalH+'" xmlns="http://www.w3.org/2000/svg" style="display:block;width:'+TOTAL_W+'px;height:'+totalH+'px">';
+
+  /* Cabinet shell */
+  s+=rc(1,1,TOTAL_W-2,totalH-2,'#f0f4fa','#cbd5e1',1.5,6);
+  s+=rc(6,6,TOTAL_W-12,totalH-12,'none','#1d4ed8',.4,4);
+
+  /* Nameplate */
+  var pn=document.getElementById('pn').value||'AC PANEL';
+  var pv=document.getElementById('pv').value||'3Ph 400/230V';
+  var pm=document.getElementById('pm').value||'—';
+  var pic=document.getElementById('pic').value||'25';
+  var midX=TOTAL_W/2;
+  var busCx=L2;   /* MCCB/feeder axis ต้องตรงกับ L2 (จุดกึ่งกลางจริงของ L1-L3 บน busbar) */
+  s+=rc(midX-140,10,280,30,B1f,B1,1,3);
+  s+=tx(midX,23,pn+' · '+pv,8.5,'700',B1);
+  s+=tx(midX,35,pm+' · IC≥'+pic+'kA',6.5,'normal',MD);
+  s+=rc(TOTAL_W-110,10,100,30,'#fffbeb','#92400e',1,3);
+  s+=tx(TOTAL_W-60,22,'AC-PANEL',7.5,'700','#92400e');
+  s+=tx(TOTAL_W-60,34,'Live SLD Link',6.5,'normal','#92400e');
+
+  /* Feeder + MCCB — แกนตรงกับ busCx (=L2) ไม่ใช่ midX ของ container */
+  var fx=busCx-19;
+  s+=rc(fx,44,26,18,'#e2e8f0','#94a3b8',1,2);
+  s+=ln(fx+3,44,fx+3,62,'#dc2626',2);
+  s+=ln(fx+10,44,fx+10,62,'#92400e',2);
+  s+=ln(fx+17,44,fx+17,62,'#166534',2);
+  s+=tx(fx+30,52,document.getElementById('pc').value||'Feeder',6.5,'normal',MD,'start');
+
+  s+=rc(busCx-40,62,80,48,B1f,B1,1.8,4);
+  s+=rc(busCx-31,68,18,8,'#dcfce7','#166534',.8,2);
+  s+=tx(busCx-22,75,'ON',6,'700','#166534');
+  s+=rc(busCx-6,66,26,14,'#bfdbfe',B1,1.2,3);
+  s+=tx(busCx+7,76,'I',10,'700','#1e3a5f');
+  /* MCCB label — วางไว้ข้างกล่อง MCCB โดยตรง (ไม่ใช่ข้างบัสบาร์) */
+  s+=tx(busCx+48,80,pm,7.5,'700',B1,'start');
+  s+=tx(busCx+48,91,'IC≥'+pic+'kA · '+pv,6.5,'normal',MD,'start');
+
+  var busTop=172;
+  /* feeder→busbar: ตรงกับ L1/L2/L3 เป๊ะ ไม่ต้องเบี่ยง */
+  s+=ln(L1,110,L1,busTop,'#dc2626',2);
+  s+=ln(L2,110,L2,busTop,'#92400e',2);
+  s+=ln(L3,110,L3,busTop,'#166534',2);
+
+  /* Busbar block */
+  var busBot=busTop+busBodyH+30;
+  s+=rc(BUS_X,busTop,BUS_W,busBot-busTop,'#e8eef8','#cbd5e1',1,3);
+
+  /* L1/L2/L3/N/G — rotated labels, each above its own conductor line */
+  function rtx(x,y,str,col){
+    return '<text x="'+x+'" y="'+y+'" font-family="IBM Plex Mono,monospace" font-size="7" font-weight="700" fill="'+col+
+      '" text-anchor="start" transform="rotate(-60 '+x+' '+y+')">'+ex(str)+'</text>';
+  }
+  s+=rtx(L1-2,busTop-8,'L1','#dc2626');
+  s+=rtx(L2-2,busTop-8,'L2','#92400e');
+  s+=rtx(L3-2,busTop-8,'L3','#166534');
+  s+=rtx(NN-2,busTop-8,'N',B1);
+  s+=rtx(GG-2,busTop-8,'G','#15803d');
+
+  s+=ln(L1,busTop,L1,busBot,'#dc2626',3);
+  s+=ln(L2,busTop,L2,busBot,'#92400e',3);
+  s+=ln(L3,busTop,L3,busBot,'#166534',3);
+  s+=ln(NN,busTop,NN,busBot,B1,2.5);
+  s+=ln(GG,busTop,GG,busBot,'#15803d',2);
+
+  s+=dot(L1,busTop+10,4.5,'#dc2626');
+  s+=dot(L2,busTop+22,4.5,'#92400e');
+  s+=dot(L3,busTop+34,4.5,'#166534');
+
+
+  /* "1P FCU" header */
+  s+=tx(BKR_R_X,TOP_Y-12,'1P · FCU/1Ph MCB →',7,'700',MD,'start');
+
+  /* ── Generic row renderers — เลือกวาดแบบ 1 สาย (1P) หรือ 3 สาย (3P) ตาม c.ph จริงเสมอ
+     ไม่ใช่ตามฝั่ง (sd) — ป้องกันบั๊ก: วงจร 1P ที่ถูกสลับไปฝั่งซ้าย(หรือ 3P ไปฝั่งขวา) ต้องวาดถูกเฟสเสมอ ── */
+  function draw3PBox(c,lbl,by,isLeft){
+    var bh=64;
+    var isCdu=isCDU(c);
+    var col=isCdu?C3P:(c.n||'').toLowerCase().indexOf('ahu')===0?B1:C3P;
+    var fillCol=isCdu?C3Pf:'#eff6ff';
+    var pf=c.pf!=null?c.pf:0.85;
+    var ib=calcIb(c.kw,c.ph,pf);
+    var aa=calcAuto(c.kw,c.ph,pf);
+    var bkV=c.mb?c.bk:aa.bk, cdV=c.mc?c.cd:aa.cd;
+    var ibR=Math.round(ib*10)/10;
+    var atMatch=(bkV||'').match(/(\d+)\s*AT/i);
+    var atTxt=atMatch?atMatch[1]+'AT':'—';
+    var bkrX=isLeft?BKR_L_X:BKR_R_X, bkrW=isLeft?BKR_L_W:Math.max(BKR_R_W,40);
+    var lblX=isLeft?LBL_L_X:LBL_R_X, lblW=isLeft?LBL_L_W:LBL_R_W;
+    var busEdge=isLeft?(bkrX+bkrW):bkrX;          /* ปลายสาย bus ฝั่งที่ติดกับ breaker */
+    var bkrOuter=isLeft?bkrX:(bkrX+bkrW);          /* ขอบ breaker ฝั่งที่ติดกับ label */
+    var lblEdge=isLeft?(lblX+lblW):lblX;           /* ขอบ label ฝั่งที่ติดกับ breaker */
+    var o='';
+    o+=dot(L1,by+18,4,'#dc2626'); o+=dot(L2,by+32,4,'#92400e'); o+=dot(L3,by+46,4,'#166534');
+    o+=ln(L1,by+18,busEdge,by+18,'#dc2626',2.5);
+    o+=ln(L2,by+32,busEdge,by+32,'#92400e',2.5);
+    o+=ln(L3,by+46,busEdge,by+46,'#166534',2.5);
+    o+=rc(bkrX,by,bkrW,bh,fillCol,col,1.8,3);
+    o+=tx(bkrX+bkrW/2,by+18,'A',8,'700','#dc2626');
+    o+=tx(bkrX+bkrW/2,by+32,'B',8,'700','#92400e');
+    o+=tx(bkrX+bkrW/2,by+46,'C',8,'700','#166534');
+    o+=tx(bkrX+bkrW/2,by+58,atTxt,6,'700',col);
+    o+=ln(bkrOuter,by+12,lblEdge,by+12,'#dc2626',1.8);
+    o+=ln(bkrOuter,by+22,lblEdge,by+22,'#92400e',1.8);
+    o+=ln(bkrOuter,by+32,lblEdge,by+32,'#166534',1.8);
+    o+=ln(bkrOuter,by+42,lblEdge,by+42,B1,1.5);
+    o+=ln(bkrOuter,by+50,lblEdge,by+50,'#15803d',1.2);
+    o+=rc(lblX,by-4,lblW,bh+8,'#fff',col,1,3);
+    o+=rc(lblX+1,by-3,lblW-2,8,fillCol,'none',0,2);
+    var slotDisp=String(lbl).replace(/^F/,'').replace(/,F/g,',');
+    var starTag=c.kw>20?' ★':'';
+    o+=tx(lblX+lblW/2,by+4,'CCT '+slotDisp+starTag,6.5,'700',col);
+    o+=tx(lblX+lblW/2,by+17,c.n,9.5,'700',isCdu?'#92400e':B1);
+    var kwTxt=c.kw?(Math.round(c.kw*1000/pf)+' VA ('+c.kw+' kW)'):'—';
+    o+=tx(lblX+lblW/2,by+28,kwTxt,7,'normal','#475569');
+    o+=tx(lblX+lblW/2,by+38,cdV,6.5,'normal',MD);
+    o+=tx(lblX+lblW/2,by+48,'Load='+ibR+'A/ph',6.5,'normal',col);
+    return o;
+  }
+  function draw1PBox(c,lbl,by,isLeft){
+    var bh=46, cy=by+bh/2;
+    var pf=c.pf!=null?c.pf:0.85;
+    var ib=calcIb(c.kw,c.ph,pf);
+    var aa=calcAuto(c.kw,c.ph,pf);
+    var bkV=c.mb?c.bk:aa.bk, cdV=c.mc?c.cd:aa.cd;
+    var ibR=Math.round(ib*10)/10;
+    var atMatch=(bkV||'').match(/(\d+)\s*AT/i);
+    var atTxt=atMatch?atMatch[1]+'AT':'—';
+    var ph=(c.phase==='A'||c.phase==='B'||c.phase==='C')?c.phase:'A';
+    var pc=phC[ph];
+    var busX=ph==='A'?L1:ph==='B'?L2:L3;
+    /* FIX: เดิมเช็คคำว่า "atm" ทำให้ชื่อวงจรจริงที่มีคำว่า "ATM" (ตู้เอทีเอ็ม) ถูกเข้าใจผิดเป็น
+       เครื่องหมาย placeholder "future" ไปด้วย (เช่น "CDU-ATM" หรือ "FCU/CDU1-5 ATM") ทั้งที่เป็นวงจรจริงที่เดินสายแล้ว
+       ตอนนี้เช็คเฉพาะ tag ที่ตั้งใจระบุไว้ชัดเจนคือ "*Future" เท่านั้น (เช่น "Spare-1 *Future") */
+    var isFuture=/\*future/i.test(c.n||'')||(/—|^$/.test(cdV));
+    var bkrX=isLeft?BKR_L_X:BKR_R_X, bkrW=isLeft?Math.min(BKR_L_W,40):BKR_R_W;
+    var lblX=isLeft?LBL_L_X:LBL_R_X, lblW=isLeft?LBL_L_W:LBL_R_W;
+    var busEdge=isLeft?(bkrX+bkrW):bkrX;
+    var bkrOuter=isLeft?bkrX:(bkrX+bkrW);
+    var lblEdge=isLeft?(lblX+lblW):lblX;
+    var txAnc=isLeft?'end':'start', txX=isLeft?(lblX+lblW-6):(lblX+6);
+    var dashAttr=isFuture?' stroke-dasharray="4,3"':'';
+    var fillBkr=isFuture?'#f8fafc':C1Pf;
+    var strokeBkr=isFuture?LT:C1P;
+    var textCol=isFuture?LT:pc;
+    var o='';
+    o+=dot(busX,cy,3.5,isFuture?LT:pc);
+    o+='<line x1="'+busX+'" y1="'+cy+'" x2="'+busEdge+'" y2="'+cy+'" stroke="'+(isFuture?LT:pc)+'" stroke-width="2"'+dashAttr+'/>';
+    o+='<rect x="'+bkrX+'" y="'+by+'" width="'+bkrW+'" height="'+bh+'" rx="3" fill="'+fillBkr+'" stroke="'+strokeBkr+'" stroke-width="1.5"'+dashAttr+'/>';
+    o+=tx(bkrX+bkrW/2,cy-2,ph,7.5,'700',isFuture?LT:pc);
+    o+=tx(bkrX+bkrW/2,cy+10,atTxt,7,'700',isFuture?LT:C1P);
+    o+='<line x1="'+bkrOuter+'" y1="'+cy+'" x2="'+lblEdge+'" y2="'+cy+'" stroke="'+(isFuture?LT:pc)+'" stroke-width="1.8"'+dashAttr+'/>';
+    o+='<rect x="'+lblX+'" y="'+(by-3)+'" width="'+lblW+'" height="'+(bh+6)+'" rx="3" fill="'+(isFuture?'#f8fafc':'#fff')+'" stroke="'+(isFuture?LT:C1P)+'" stroke-width="1"'+dashAttr+'/>';
+    var slotDisp=String(lbl).replace(/^F/,'');
+    o+=tx(txX,by+6,'CCT '+slotDisp+(isFuture?' *Future':''),6,'700',isFuture?LT:C1P,txAnc);
+    o+=tx(txX,by+18,c.n,9,'700',isFuture?LT:'#1e293b',txAnc);
+    var vaTxt=c.kw?Math.round(c.kw*1000/pf)+'VA':'—';
+    o+=tx(txX,by+29,'Ph '+ph+' · '+vaTxt,7,'normal',textCol,txAnc);
+    o+=tx(txX,by+40,isFuture?'— ยังไม่เดินสาย':cdV,6.5,'normal',MD,txAnc);
+    if(!isFuture) o+=tx(isLeft?(lblX+6):(lblX+lblW-6),by+40,'Load='+ibR+'A',6.5,'700','#166534',isLeft?'start':'end');
+    return o;
+  }
+
+  /* ── LEFT CIRCUITS ── */
+  var yCur=TOP_Y;
+  Lc.forEach(function(d){
+    var c=d.c,lbl=d.lbl;
+    var by=yCur, bh=rowH(c);
+    if(isSp(c)){
+      s+=ln(L2,by+10,BKR_L_X+BKR_L_W/2,by+10,LT,1.2,'3,2');
+      s+=rc(LBL_L_X,by,LBL_L_W,bh-4,'#f8fafc',LT,1,3);
+      s+=tx(LBL_L_X+LBL_L_W/2,by+bh/2,'SPACE · '+lbl,7,'normal',LT);
+    } else if(c.ph==='3P'){
+      s+=draw3PBox(c,lbl,by,true);
+    } else {
+      s+=draw1PBox(c,lbl,by,true);
+    }
+    yCur+=bh;
+  });
+
+  /* ── RIGHT CIRCUITS ── */
+  yCur=TOP_Y;
+  Rc.forEach(function(d){
+    var c=d.c,lbl=d.lbl;
+    var by=yCur, bh=rowH(c), cy=by+bh/2;
+    if(isSp(c)){
+      s+=ln(L2,cy,BKR_R_X,cy,LT,1.2,'3,2');
+      s+=rc(LBL_R_X,by,LBL_R_W,bh,'#f8fafc',LT,1,3);
+      s+=tx(LBL_R_X+LBL_R_W/2,cy+3,'SPACE · '+lbl,7,'normal',LT);
+    } else if(c.ph==='3P'){
+      s+=draw3PBox(c,lbl,by,false);
+    } else {
+      s+=draw1PBox(c,lbl,by,false);
+    }
+    yCur+=bh;
+  });
+
+  /* Terminal block bottom */
+  var tbY=totalH-50;
+  s+=rc(midX-60,tbY,120,14,'#e2e8f0','#94a3b8',1,3);
+  s+=tx(midX,tbY+10,'Terminal Block L1·L2·L3·N·G',6.5,'normal',MD);
+  s+=tx(midX,totalH-22,(document.getElementById('pn').value||'AC PANEL')+' · '+pv,7.5,'700',B1,'middle','letter-spacing="1"');
+  s+=tx(midX,totalH-10,'IEC 60038 / IEC 60364-5-52 / วสท.2001-56',6.5,'normal',LT);
+
+  s+='</svg>';
+  return s;
+}
+
+function ex(v){
+  return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+
+/* ── Panel Name: rule-based TH→EN translate + format check ── */
+var _pnTimer=null;
+
+/* คำศัพท์ไฟฟ้าทั่วไป TH→EN */
+var TH_DICT=[
+  [/แผงไฟ(ฟ้า)?/g,'LP'],
+  [/ตู้ไฟ(ฟ้า)?/g,'LP'],
+  [/แผงจ่าย/g,'DP'],
+  [/ตู้จ่าย/g,'DP'],
+  [/แผงหลัก/g,'MDB'],
+  [/ตู้หลัก/g,'MDB'],
+  [/แผงย่อย/g,'SB'],
+  [/ตู้ย่อย/g,'SB'],
+  [/แอร์|เครื่องปรับอากาศ/g,'AC'],
+  [/ไฟแสงสว่าง|แสงสว่าง|โคมไฟ/g,'L'],
+  [/เต้ารับ|ปลั๊ก/g,'P'],
+  [/ลิฟต์/g,'EV'],
+  [/ปั๊มน้ำ|ปั๊ม/g,'PUMP'],
+  [/ชั้น\s*(\d+)/g,'F$1'],
+  [/ชั้น\s*ใต้ดิน\s*(\d+)?/g,'B${1||1}'],
+  [/ชั้น\s*ดาดฟ้า|ดาดฟ้า/g,'RF'],
+  [/ห้องเครื่อง/g,'MR'],
+  [/จอดรถ|ที่จอด/g,'PK'],
+  [/อาคาร\s*([กขคงจ\w])/g,'BLD-$1'],
+  [/หม้อแปลง/g,'TR'],
+  [/สำรอง|ฉุกเฉิน/g,'EM'],
+];
+
+/* สะกดผิดบ่อย TH */
+var TH_SPELL={
+  'ไฟฟา':'ไฟฟ้า','แแผง':'แผง','ชัน':'ชั้น',
+  'เครืองปรับ':'เครื่องปรับ','แสงสวาง':'แสงสว่าง',
+  'เตารับ':'เต้ารับ','ลิฟ':'ลิฟต์','ปัมน้ำ':'ปั๊มน้ำ',
+  'หองเครื่อง':'ห้องเครื่อง','ที่จอดรถ':'ที่จอดรถ',
+  'ฉุกเฉีน':'ฉุกเฉิน','สำรอง':'สำรอง',
+};
+
+function checkSpell(v){
+  var out=v;
+  Object.keys(TH_SPELL).forEach(function(wrong){
+    if(out.indexOf(wrong)>-1) out=out.split(wrong).join(TH_SPELL[wrong]);
+  });
+  return out;
+}
+
+function thToEn(v){
+  var out=v.trim();
+  TH_DICT.forEach(function(pair){
+    out=out.replace(pair[0],pair[1]);
+  });
+  // remove remaining Thai chars + extra spaces
+  out=out.replace(/[\u0E00-\u0E7F]+/g,' ').replace(/\s+/g,'-').replace(/^-|-$/g,'').toUpperCase();
+  return out||'';
+}
+
+/* EN format validation: ควรเป็น XX-YY-ZZ รูปแบบ */
+var EN_VALID=/^[A-Z]{1,4}(-[A-Z0-9]{1,4})*$/;
+function checkEnFormat(v){
+  var up=v.toUpperCase().trim();
+  if(EN_VALID.test(up)) return {ok:true, suggestion:up};
+  // try auto-fix: replace space→dash, lower→upper
+  var fixed=up.replace(/\s+/g,'-').replace(/[^A-Z0-9\-]/g,'');
+  return {ok:false, suggestion:fixed};
+}
+
+function setStatus(id,txt,color){
+  var el=document.getElementById(id);
+  if(el){el.textContent=txt;el.style.color=color;}
+}
+
+function onPnInput(v){
+  draw();
+  clearTimeout(_pnTimer);
+  if(!v.trim()){setStatus('pn-status','','');return;}
+  _pnTimer=setTimeout(function(){triggerPnAI();},800);
+}
+
+function triggerPnAI(){
+  var inp=document.getElementById('pn');
+  var v=inp.value.trim();
+  if(!v) return;
+  var hasThai=/[\u0E00-\u0E7F]/.test(v);
+  if(hasThai){
+    var corrected=checkSpell(v);
+    var en=thToEn(corrected);
+    var spellFixed=(corrected!==v);
+    if(en){
+      inp.value=en; draw();
+      var hint=(spellFixed?'✏️ สะกดไทย: '+corrected+' · ':'')+'แปลแล้ว → '+en;
+      setStatus('pn-status',hint,spellFixed?'#e07b00':'#2a9d2a');
+    } else {
+      setStatus('pn-status',spellFixed?'✏️ '+corrected:'⚠️ แปลไม่ได้ ลองพิมพ์ EN',spellFixed?'#e07b00':'#999');
+    }
+  } else {
+    var res=checkEnFormat(v);
+    if(res.ok){
+      setStatus('pn-status','✅ format ถูกต้อง','#2a9d2a');
+    } else {
+      setStatus('pn-status','⚠️ แนะนำ: '+res.suggestion,'#e07b00');
+      /* auto-apply หลัง 1.5s ถ้าไม่ได้พิมพ์เพิ่ม */
+      clearTimeout(_pnTimer);
+      _pnTimer=setTimeout(function(){
+        if(document.getElementById('pn').value.trim()===v){
+          document.getElementById('pn').value=res.suggestion;
+          draw(); setStatus('pn-status','✅ แก้ format แล้ว','#2a9d2a');
+        }
+      },1500);
+    }
+  }
+}
+
+function onPmChange(){
+  doSum(); draw();
+  autoFill_pc();
+}
+function autoFill_pc(){
+  var pm = document.getElementById('pm').value;
+  var cable = autoFeeder(pm);
+  if(cable){
+    document.getElementById('pc').value = cable;
+    draw();
+  }
+}
+function onCW(v){
+  v = parseInt(v);
+  document.getElementById('cwDisp').textContent = v;
+  var total = CC.length;
+  var w = 55 + (total * v) + 100;
+  var label = v<=85?'✓ A3 landscape':v<=115?'✓ A3 ok':v<=130?'default':v<=145?'wide':'⚠ very wide';
+  document.getElementById('cwHint').textContent = '= ' + w + 'px  ' + label;
+  draw();
+}
+
+/* ── Default Data — อัปเดตจาก LOAD SCHEDULE จริง (บางลำภุ_.pdf) แทนค่าประมาณการเดิม ──────────── */
+/* แหล่งข้อมูล: LOAD SCHEDULE (ELECTRICAL SYSTEM 3 PHASE 380V, CAPACITY 24 CCT)
+   - bk/cd ทุกวงจรเป็น MANUAL (mb:1, mc:1) เพราะดึงมาจากเบรกเกอร์/สายไฟที่ระบุจริงในเอกสาร (ไม่ใช่ auto-calc)
+   - slot คือเลข CCT จริงจากเอกสาร (เช่น 1,3,5 = เบรกเกอร์ 3P ตัวเดียวกินช่อง 3 ช่อง)
+   - phase (A/B/C) ของวงจร 1P คือเฟสจริงตามคอลัมน์ A/B/C ในเอกสาร ไม่ใช่ค่าประมาณ
+   - PF=0.8 ยืนยันได้จากตัวเลข VA ทุกวงจร = kW(จากใบสเปก Daikin)/0.8 ตรงเป๊ะ (เช่น FCU-1-1 60W/0.8=75VA ตรงกับเอกสาร)
+   ⚠️ พบจุดที่ต้องตรวจสอบกับผู้ออกแบบ: CCT7/9/11 "CDU 3" ในเอกสารระบุ VA=6,825 ซ้ำกันทั้ง 3 เฟส (รวม 20,475VA → ย้อนกลับเป็น 16.38kW)
+      ซึ่งไม่ตรงกับสเปก Daikin ของ CDU-C (RSUQ7AYMS, 5.46kW, 68,200 Btu/hr) เลย — น่าจะเป็นการกรอกค่า VA รวม (6,825=5.46kW/0.8)
+      ซ้ำลงทั้ง 3 ช่องเฟสโดยไม่ได้หารด้วย 3 (ควรเป็น 2,275/เฟส) ในที่นี้ใส่ kW=5.46 (ตามสเปกเครื่องจริง) ไว้ก่อน แต่ AT/สายไฟ
+      ใช้ตามเอกสารจริง (3P 25AT, 4-6/G-4mm²) เพราะไม่ขึ้นกับการหารเฟส — โปรดยืนยันตัวเลข VA ที่ถูกต้องอีกครั้ง */
+var DEFAULT_STATE = {
+  pn: 'LP-AC1', pv: '3Ph 380/220V', pm: 'MCCB 3P 80AT/100AF', pic: '25', pc: '4-35/10G mm² IEC01 1 1/4" IMC./WW.', cw: '130',
+  db: {demand:'0.8'},
+  cc: [
+    {n:'CDU 1', kw:6.61, ph:'3P', pf:0.8, phase:'—', sd:'L', slot:'F1,F3,F5', bk:'3P 25AT 6kA', cd:'4-6 / G-4 mm²', rw:'IEC01 ¾" EMT', mb:1, mc:1},
+    {n:'CDU 3', kw:5.46, ph:'3P', pf:0.8, phase:'—', sd:'L', slot:'F7,F9,F11', bk:'3P 25AT 6kA', cd:'4-6 / G-4 mm²', rw:'IEC01 ¾" EMT', mb:1, mc:1},
+    {n:'CDU 2', kw:4.10, ph:'1P', pf:0.8, phase:'A', sd:'R', slot:'F13', bk:'1P 30AT 6kA', cd:'4-10 / G-4 mm²', rw:'IEC01 1" EMT', mb:1, mc:1},
+    {n:'SPACE', kw:0, ph:'—', pf:0.8, phase:'—', sd:'L', slot:'F15', bk:'—', cd:'—', rw:'IEC01 ½" EMT', mb:0, mc:0},
+    {n:'SPACE', kw:0, ph:'—', pf:0.8, phase:'—', sd:'L', slot:'F17', bk:'—', cd:'—', rw:'IEC01 ½" EMT', mb:0, mc:0},
+    {n:'SPACE', kw:0, ph:'—', pf:0.8, phase:'—', sd:'L', slot:'F19', bk:'—', cd:'—', rw:'IEC01 ½" EMT', mb:0, mc:0},
+    {n:'FCU-1-1', kw:0.06, ph:'1P', pf:0.8, phase:'B', sd:'R', slot:'F2', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-1-2', kw:0.06, ph:'1P', pf:0.8, phase:'C', sd:'R', slot:'F4', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-1-3', kw:0.12, ph:'1P', pf:0.8, phase:'A', sd:'R', slot:'F6', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-1-4 *Inverter', kw:1.13, ph:'1P', pf:0.8, phase:'B', sd:'R', slot:'F8', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-2-1', kw:0.04, ph:'1P', pf:0.8, phase:'C', sd:'R', slot:'F10', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-2-2', kw:0.04, ph:'1P', pf:0.8, phase:'A', sd:'R', slot:'F12', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-2-3', kw:0.09, ph:'1P', pf:0.8, phase:'B', sd:'R', slot:'F14', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-2-4', kw:0.09, ph:'1P', pf:0.8, phase:'C', sd:'R', slot:'F16', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-2-5', kw:0.04, ph:'1P', pf:0.8, phase:'A', sd:'R', slot:'F18', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'FCU-3-1', kw:0.06, ph:'1P', pf:0.8, phase:'B', sd:'R', slot:'F20', bk:'1P 16AT 6kA', cd:'2-2.5 / G-2.5 mm²', rw:'IEC01 ½" EMT', mb:1, mc:1},
+    {n:'SPACE', kw:0, ph:'—', pf:0.8, phase:'—', sd:'R', slot:'F22', bk:'—', cd:'—', rw:'IEC01 ½" EMT', mb:0, mc:0},
+    {n:'SPACE', kw:0, ph:'—', pf:0.8, phase:'—', sd:'R', slot:'F24', bk:'—', cd:'—', rw:'IEC01 ½" EMT', mb:0, mc:0}
+  ]
+};
+
+/* ── Init: โหลดจาก localStorage ก่อน ถ้ามี ──────────── */
+(function(){
+  /* โหลดงานที่ผู้ใช้บันทึกไว้ก่อนเสมอ — ถ้าไม่มี (เปิดครั้งแรก/ล้างข้อมูล) ค่อย fallback เป็น DEFAULT_STATE */
+  var loaded = loadFromStorage();
+  if(!loaded){ applyState(DEFAULT_STATE); }
+  renderTable();
+  onCW(document.getElementById('cwSlider').value);
+
+  /* hook auto-save เข้าทุก upXX function */
+  var _fns = ['upN','upSlot','rSlot','upKW','upPF','upPh','upPhase','upSd','upBk','upCd','upRw','rBk','rCd','delRow','addRow'];
+  _fns.forEach(function(fn){
+    var orig = window[fn];
+    window[fn] = function(){
+      orig.apply(this, arguments);
+      autoSave();
+    };
+  });
+
+  /* hook panel info inputs */
+  ['pn','pv','pm','pic','pc','cwSlider'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('change', function(){ autoSave(); });
+    if(el && el.tagName==='INPUT') el.addEventListener('input', function(){ autoSave(); });
+  });
+
+  /* FIX: กู้คืน folder ล่าสุดจาก IndexedDB (ถ้ามีและ permission ยังไม่หมดอายุ) — ทำให้ Export/Import จำ folder ได้ข้ามการเปิดไฟล์ใหม่ */
+  _restoreLastDir();
+})();
+
+/* ── Quick Export: บันทึกที่ folder เดิมทันที ─────────── */
+function _showQuickBtn(){
+  var btn = document.getElementById('btnQuickExport');
+  var lastPath = localStorage.getItem('lp_sld_lastExportDir');
+  if(btn && (_lastFileHandle || _lastDirHandle)){
+    btn.style.display = '';
+    btn.title = 'บันทึกทับไฟล์เดิมทันที: ' + ((_lastFileHandle && _lastFileHandle.name) || (_lastDirHandle && _lastDirHandle.name) || lastPath || '');
+  }
+}
+
+async function exportJSONQuick(){
+  if(!_lastFileHandle && !_lastDirHandle){
+    /* ยังไม่มี handle — เปิด dialog ปกติ */
+    return exportJSON();
+  }
+  var fileName = (document.getElementById('pn').value || 'SLD') + '_data.json';
+  var jsonStr  = JSON.stringify(getState(), null, 2);
+  try {
+    await _reclaimPendingDir();  /* เผื่อ permission หลุดหลัง reload — อยู่ใน user-gesture พอดี */
+    var fileHandle;
+    if(_lastFileHandle){
+      /* permission อาจหลุดหลัง reload → ขอคืน (ไม่เปิด picker) */
+      var p = await _lastFileHandle.queryPermission({mode:'readwrite'});
+      if(p!=='granted') p = await _lastFileHandle.requestPermission({mode:'readwrite'});
+      if(p!=='granted') throw new Error('permission denied');
+      fileHandle = _lastFileHandle;              /* บันทึกทับไฟล์เดิม */
+    } else {
+      fileHandle = await _lastDirHandle.getFileHandle(fileName, {create:true});
+    }
+    var writable   = await fileHandle.createWritable();
+    await writable.write(jsonStr);
+    await writable.close();
+    _lastFileHandle = fileHandle; _idbPut(_IDB_FILEKEY, fileHandle);
+
+    var el = document.getElementById('save-status');
+    if(el){
+      el.textContent = '💾 Quick Export: ' + fileHandle.name + '  📁 บันทึกที่เดิมแล้ว';
+      el.style.color = '#2a9d2a';
+    }
+  } catch(err){
+    if(err.name === 'AbortError') return;
+    /* ถ้า handle หมดอายุหรือ permission ถูกเพิกถอน → เปิด dialog ใหม่ */
+    _lastFileHandle = null; _lastDirHandle = null;
+    var btn = document.getElementById('btnQuickExport');
+    if(btn) btn.style.display = 'none';
+    return exportJSON();
+  }
+}
+
+</script>
+</body>
+</html>
